@@ -1,0 +1,12 @@
+{
+  "name": "skill-cards-app",
+  "displayName": "Skill Cards",
+  "version": "1.0.0",
+  "description": "Real-time local skill scanner and interactive frosted-glass MCP App for Antigravity with live refresh, AI semantic categorization, multi-copy diff inspection, and direct SKILL.md opening.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Skill Cards 实时扫描并智能分类我的本地 skills",
+    "用 Skill Cards 查看包含内置和 Codex 在内的全部本地 skills",
+    "打开 Skill Cards 帮我排查本地有哪些多副本或重复的 skills"
+  ]
+}

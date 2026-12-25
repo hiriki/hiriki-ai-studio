@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "skill_cards": {
+      "command": "bash",
+      "args": ["${PLUGIN_ROOT}/bin/skill-cards-server", "--data-dir=${PLUGIN_DATA}"]
+    }
+  }
+}

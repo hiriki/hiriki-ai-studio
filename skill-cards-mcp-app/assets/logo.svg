@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="glass-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <!-- ~10% transparent margin baked in -->
+  <rect x="24" y="16" width="84" height="68" rx="16" fill="#6366f1" fill-opacity="0.35" transform="rotate(6 66 50)"/>
+  <rect x="18" y="24" width="88" height="72" rx="18" fill="url(#bg-card)"/>
+  <rect x="24" y="34" width="76" height="58" rx="13" fill="url(#glass-top)" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2"/>
+  <circle cx="40" cy="52" r="6" fill="#2563eb"/>
+  <rect x="52" y="47" width="36" height="6" rx="3" fill="#0f172a" fill-opacity="0.78"/>
+  <rect x="52" y="57" width="24" height="4.5" rx="2.25" fill="#334155" fill-opacity="0.45"/>
+  <rect x="34" y="70" width="20" height="10" rx="5" fill="#2563eb" fill-opacity="0.18"/>
+  <rect x="58" y="70" width="26" height="10" rx="5" fill="#8b5cf6" fill-opacity="0.22"/>
+</svg>
