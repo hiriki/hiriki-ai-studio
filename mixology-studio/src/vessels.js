@@ -70,6 +70,48 @@
       title: 'SODA',
       shoulder: 'tall',
     },
+    vodka: { body: 'rgba(222, 236, 244, 0.3)', liquid: 'rgba(232, 244, 250, 0.4)', labelBg: '#eef0f2', labelAccent: '#2b4459', title: 'VODKA', shoulder: 'tall' },
+    cognac: { body: 'rgba(164, 82, 22, 0.56)', liquid: 'rgba(176, 86, 20, 0.88)', labelBg: '#efe2c8', labelAccent: '#5c2c10', title: 'COGNAC', shoulder: 'round' },
+    scotch: { body: 'rgba(186, 114, 34, 0.5)', liquid: 'rgba(204, 128, 36, 0.84)', labelBg: '#f0e2c6', labelAccent: '#52341a', title: 'SCOTCH', shoulder: 'wide' },
+    rye: { body: 'rgba(172, 88, 24, 0.54)', liquid: 'rgba(188, 98, 26, 0.86)', labelBg: '#ead8b9', labelAccent: '#632814', title: 'RYE', shoulder: 'wide' },
+    irishWhiskey: { body: 'rgba(72, 114, 62, 0.54)', liquid: 'rgba(198, 124, 38, 0.84)', labelBg: '#ede4cc', labelAccent: '#2b5830', title: 'IRISH', shoulder: 'tall' },
+    darkRum: { body: 'rgba(116, 48, 18, 0.64)', liquid: 'rgba(112, 42, 16, 0.92)', labelBg: '#e8d4b2', labelAccent: '#481b0b', title: 'DARK RUM', shoulder: 'round' },
+    goldRum: { body: 'rgba(196, 128, 38, 0.48)', liquid: 'rgba(212, 140, 42, 0.82)', labelBg: '#f3e5c6', labelAccent: '#7a4916', title: 'AGED RUM', shoulder: 'round' },
+    mezcal: { body: 'rgba(198, 212, 198, 0.38)', liquid: 'rgba(232, 236, 226, 0.46)', labelBg: '#ece5d5', labelAccent: '#3d3428', title: 'MEZCAL', shoulder: 'round' },
+    pisco: { body: 'rgba(224, 232, 234, 0.34)', liquid: 'rgba(238, 242, 238, 0.44)', labelBg: '#f4eedf', labelAccent: '#485262', title: 'PISCO', shoulder: 'tall' },
+    cachaca: { body: 'rgba(214, 232, 206, 0.36)', liquid: 'rgba(236, 242, 224, 0.45)', labelBg: '#f2edd8', labelAccent: '#2d6836', title: 'CACHACA', shoulder: 'tall' },
+    prosecco: { body: 'rgba(54, 86, 52, 0.64)', liquid: 'rgba(244, 234, 178, 0.64)', labelBg: '#f6eedb', labelAccent: '#8f6c28', title: 'BRUT', shoulder: 'tall' },
+    whiteWine: { body: 'rgba(136, 152, 92, 0.5)', liquid: 'rgba(240, 232, 166, 0.58)', labelBg: '#f3ecd8', labelAccent: '#586632', title: 'BLANC', shoulder: 'tall' },
+    redWine: { body: 'rgba(72, 16, 24, 0.72)', liquid: 'rgba(122, 16, 28, 0.92)', labelBg: '#efe5d4', labelAccent: '#6b1420', title: 'ROUGE', shoulder: 'tall' },
+    port: { body: 'rgba(56, 14, 18, 0.78)', liquid: 'rgba(104, 16, 24, 0.94)', labelBg: '#eadbc2', labelAccent: '#5a1218', title: 'PORT', shoulder: 'round' },
+    sherry: { body: 'rgba(136, 72, 22, 0.6)', liquid: 'rgba(176, 102, 28, 0.86)', labelBg: '#efe2c6', labelAccent: '#6d3912', title: 'SHERRY', shoulder: 'tall' },
+    grappa: { body: 'rgba(224, 234, 238, 0.34)', liquid: 'rgba(236, 242, 244, 0.42)', labelBg: '#f1ebe0', labelAccent: '#544638', title: 'GRAPPA', shoulder: 'tall' },
+    aperol: { body: 'rgba(238, 92, 30, 0.54)', liquid: 'rgba(244, 88, 28, 0.86)', labelBg: '#f7eee0', labelAccent: '#d44816', title: 'APEROL', shoulder: 'tall' },
+    chartreuse: { body: 'rgba(116, 182, 58, 0.58)', liquid: 'rgba(124, 198, 62, 0.84)', labelBg: '#f2edd4', labelAccent: '#386e24', title: 'HERBAL', shoulder: 'tall' },
+    chartreuseY: { body: 'rgba(224, 196, 46, 0.56)', liquid: 'rgba(238, 208, 52, 0.84)', labelBg: '#f5eed4', labelAccent: '#967614', title: 'JAUNE', shoulder: 'tall' },
+    amaro: { body: 'rgba(84, 34, 18, 0.68)', liquid: 'rgba(116, 42, 18, 0.9)', labelBg: '#ead9be', labelAccent: '#4c1e0e', title: 'AMARO', shoulder: 'tall' },
+    fernet: { body: 'rgba(42, 58, 36, 0.72)', liquid: 'rgba(64, 28, 16, 0.94)', labelBg: '#ebe1cc', labelAccent: '#2b4426', title: 'FERNET', shoulder: 'tall' },
+    maraschino: { body: 'rgba(142, 174, 134, 0.45)', liquid: 'rgba(236, 240, 236, 0.46)', labelBg: '#f4eedd', labelAccent: '#6a2626', title: 'MARASCH', shoulder: 'square' },
+    violette: { body: 'rgba(126, 92, 192, 0.58)', liquid: 'rgba(136, 98, 204, 0.82)', labelBg: '#f0eaf4', labelAccent: '#54348c', title: 'VIOLET', shoulder: 'round' },
+    cacao: { body: 'rgba(112, 58, 28, 0.62)', liquid: 'rgba(128, 66, 32, 0.88)', labelBg: '#efe2ce', labelAccent: '#4e2812', title: 'CACAO', shoulder: 'round' },
+    menthe: { body: 'rgba(44, 168, 92, 0.58)', liquid: 'rgba(48, 188, 98, 0.84)', labelBg: '#eaf4ec', labelAccent: '#1c6c3c', title: 'MENTHE', shoulder: 'tall' },
+    coffee: { body: 'rgba(54, 26, 14, 0.76)', liquid: 'rgba(56, 26, 14, 0.95)', labelBg: '#ebd9be', labelAccent: '#381a0c', title: 'COFFEE', shoulder: 'round' },
+    amaretto: { body: 'rgba(156, 74, 24, 0.6)', liquid: 'rgba(174, 82, 26, 0.86)', labelBg: '#f1e2c8', labelAccent: '#723012', title: 'AMARETTO', shoulder: 'square' },
+    apricot: { body: 'rgba(218, 128, 38, 0.54)', liquid: 'rgba(232, 140, 42, 0.84)', labelBg: '#f4e8d2', labelAccent: '#9c5214', title: 'APRICOT', shoulder: 'round' },
+    peach: { body: 'rgba(238, 162, 102, 0.48)', liquid: 'rgba(246, 178, 114, 0.78)', labelBg: '#f6ede0', labelAccent: '#b85c28', title: 'PEACH', shoulder: 'tall' },
+    blackberry: { body: 'rgba(104, 24, 62, 0.68)', liquid: 'rgba(128, 22, 68, 0.9)', labelBg: '#efe5ec', labelAccent: '#581236', title: 'MURE', shoulder: 'round' },
+    cassis: { body: 'rgba(84, 18, 42, 0.72)', liquid: 'rgba(112, 18, 48, 0.92)', labelBg: '#efe4ea', labelAccent: '#52102a', title: 'CASSIS', shoulder: 'tall' },
+    absinthe: { body: 'rgba(128, 186, 108, 0.54)', liquid: 'rgba(154, 206, 122, 0.76)', labelBg: '#edf2e4', labelAccent: '#2f5c28', title: 'ABSINTHE', shoulder: 'tall' },
+    cream: { body: 'rgba(244, 238, 224, 0.78)', liquid: 'rgba(248, 242, 228, 0.94)', labelBg: '#f7f2e8', labelAccent: '#7c6444', title: 'CREAM', shoulder: 'round' },
+    orangeJuice: { body: 'rgba(244, 152, 32, 0.62)', liquid: 'rgba(248, 156, 30, 0.9)', labelBg: '#f7efe0', labelAccent: '#c46212', title: 'ORANGE', shoulder: 'round' },
+    pineappleJuice: { body: 'rgba(242, 208, 72, 0.56)', liquid: 'rgba(248, 214, 78, 0.84)', labelBg: '#f7f2dc', labelAccent: '#9e7a14', title: 'PINEAPPLE', shoulder: 'round' },
+    cranberryJuice: { body: 'rgba(196, 26, 48, 0.62)', liquid: 'rgba(212, 28, 52, 0.88)', labelBg: '#f5e8eb', labelAccent: '#941428', title: 'CRANBERRY', shoulder: 'round' },
+    grapefruitJuice: { body: 'rgba(238, 124, 112, 0.56)', liquid: 'rgba(244, 134, 122, 0.84)', labelBg: '#f6ebe8', labelAccent: '#b2483e', title: 'GRAPEFRT', shoulder: 'round' },
+    tomatoJuice: { body: 'rgba(192, 42, 26, 0.74)', liquid: 'rgba(202, 42, 24, 0.95)', labelBg: '#f5e8e4', labelAccent: '#8e1c12', title: 'TOMATO', shoulder: 'round' },
+    passionFruit: { body: 'rgba(236, 152, 36, 0.62)', liquid: 'rgba(244, 162, 38, 0.88)', labelBg: '#f6eedc', labelAccent: '#a85c12', title: 'PASSION', shoulder: 'round' },
+    cola: { body: 'rgba(54, 24, 14, 0.74)', liquid: 'rgba(62, 26, 14, 0.92)', labelBg: '#f2e6dc', labelAccent: '#8c1c16', title: 'COLA', shoulder: 'tall' },
+    gingerBeer: { body: 'rgba(182, 126, 52, 0.56)', liquid: 'rgba(226, 198, 128, 0.74)', labelBg: '#f1e7d0', labelAccent: '#7a4c18', title: 'GINGER', shoulder: 'tall' },
+    grenadine: { body: 'rgba(198, 22, 38, 0.68)', liquid: 'rgba(216, 20, 38, 0.92)', labelBg: '#f4e6e8', labelAccent: '#9c1222', title: 'GRENADIN', shoulder: 'tall' },
   };
 
   // ==================== SPOUT-ORIGIN VESSEL ARTWORK ====================
@@ -298,50 +340,70 @@
     ctx.restore();
   }
 
-  // 4. Brass Double Jigger Pouring (Upper cone lip strictly at (0, 0)!)
-  function drawPouringJigger(ctx, liquidColor) {
+  // 4. Brass Double Jigger Pouring (Lower pouring lip strictly at (0, 0); body sits in y <= 0 so gravity flows from LOWER lip!)
+  function drawPouringJigger(ctx, liquidColor, useSmallSide = false) {
     ctx.save();
-    // Jigger extends toward +X from its upper pouring lip (0, 0)
-    // Upper 60ml cone rim from (0, 0) to (0, 28) -> wait: align center slightly so (0,0) is lowest lip!
-    ctx.fillStyle = makeBrassGrad(ctx, 0, 0, 0, 30);
+    const mouthH = useSmallSide ? 23 : 29;
+    const coneLen = useSmallSide ? 30 : 44;
+    const totalLen = 74;
+    const midY = -mouthH * 0.5;
+    const backHalfH = useSmallSide ? 14.5 : 11.4;
+
+    // Pouring cone body extending toward +X from LOWER pouring lip (0, 0) up to UPPER rim (0, -mouthH)
+    ctx.fillStyle = makeBrassGrad(ctx, 0, -mouthH, 0, 0);
     ctx.beginPath();
-    ctx.moveTo(0, 0); // pouring lip = (0,0)
-    ctx.lineTo(44, 10);
-    ctx.lineTo(44, 19);
-    ctx.lineTo(0, 29);
+    ctx.moveTo(1.2, -mouthH + 0.4);
+    ctx.lineTo(coneLen, midY - 4.5);
+    ctx.lineTo(coneLen, midY + 4.5);
+    ctx.lineTo(1.2, -0.4);
     ctx.closePath();
     ctx.fill();
 
-    // Center waist ring
-    ctx.fillStyle = '#f6dfb3';
+    // Center beaded waist collar
+    ctx.fillStyle = makeBrassGrad(ctx, coneLen - 2, midY - 6.5, coneLen - 2, midY + 6.5);
     ctx.beginPath();
-    ctx.roundRect(42, 8, 5, 13, 2);
+    ctx.roundRect(coneLen - 2, midY - 6.3, 4.8, 12.6, 2);
     ctx.fill();
 
-    // Lower 30ml cone (handle side)
-    ctx.fillStyle = makeBrassGrad(ctx, 47, 3, 47, 26);
+    // Opposite cone (handle side)
+    ctx.fillStyle = makeBrassGrad(ctx, coneLen + 3, midY - backHalfH, coneLen + 3, midY + backHalfH);
     ctx.beginPath();
-    ctx.moveTo(47, 10);
-    ctx.lineTo(74, 3);
-    ctx.lineTo(74, 26);
-    ctx.lineTo(47, 19);
+    ctx.moveTo(coneLen + 2.8, midY - 4.5);
+    ctx.lineTo(totalLen - 0.8, midY - backHalfH);
+    ctx.lineTo(totalLen - 0.8, midY + backHalfH);
+    ctx.lineTo(coneLen + 2.8, midY + 4.5);
     ctx.closePath();
     ctx.fill();
 
-    // Liquid gleaming inside the pouring rim at (0, 0)
+    // Opposite cone rolled brass rim bead
+    ctx.fillStyle = makeBrassGrad(ctx, totalLen - 1, midY - backHalfH - 1, totalLen - 1, midY + backHalfH + 1);
+    ctx.beginPath();
+    ctx.roundRect(totalLen - 2.0, midY - backHalfH - 0.8, 2.8, backHalfH * 2 + 1.6, 1.4);
+    ctx.fill();
+
+    // Liquid gleaming right at the LOWER pouring lip (0, 0)
     if (liquidColor) {
-      ctx.fillStyle = rgbaStr(liquidColor, 0.85);
+      ctx.fillStyle = rgbaStr(liquidColor, 0.88);
       ctx.beginPath();
-      ctx.ellipse(2, 11, 3.2, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(0.3, -4.6, 1.3, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Crisp rim highlight
-    ctx.strokeStyle = '#fff0ce';
-    ctx.lineWidth = 1.6;
+    // Single unified rolled brass rim lip capping the pouring mouth cleanly at x = 0 (bottom tip at (0, 0)!)
+    ctx.fillStyle = makeBrassGrad(ctx, 0, -mouthH - 0.5, 0, 0.5);
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 29);
+    ctx.roundRect(-0.4, -mouthH - 0.6, 3.0, mouthH + 1.2, 1.4);
+    ctx.fill();
+
+    // Crisp metallic specular highlight along both cones
+    ctx.strokeStyle = 'rgba(255, 248, 228, 0.48)';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(4.5, -mouthH * 0.72);
+    ctx.lineTo(coneLen - 3.5, midY - 2.0);
+    ctx.moveTo(coneLen + 4.5, midY - 2.0);
+    ctx.lineTo(totalLen - 4.5, midY - backHalfH * 0.52);
     ctx.stroke();
 
     ctx.restore();
@@ -390,48 +452,47 @@
     ctx.restore();
   }
 
-  // 6. Shaker / Mixing Glass + Hawthorne Strainer Pivoted Strictly Around Lip (0, 0)!
+  // 6. Shaker / Mixing Glass + Hawthorne Strainer Pivoted Strictly Around LOWER Pouring Lip (0, 0)!
   function drawStrainingVessel(ctx, isMixingGlass, liquidColor) {
     ctx.save();
-    // Pouring lip is strictly at (0, 0)!
-    // Vessel extends toward +X and +Y slightly (tilted body)
+    // Lower pouring lip is strictly at (0, 0); mouth spans y = -mouthH (upper rim) to y = 0 (lower lip)!
     const mouthH = 54;
 
     if (isMixingGlass) {
       // Crystal Yarai Mixing Glass
-      const bodyGrad = ctx.createLinearGradient(0, 0, 0, mouthH);
+      const bodyGrad = ctx.createLinearGradient(0, -mouthH, 0, 0);
       bodyGrad.addColorStop(0, 'rgba(235, 244, 248, 0.34)');
       bodyGrad.addColorStop(0.5, 'rgba(210, 224, 232, 0.16)');
       bodyGrad.addColorStop(1, 'rgba(235, 244, 248, 0.36)');
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(96, 4);
-      ctx.quadraticCurveTo(104, 4, 104, 12);
-      ctx.lineTo(104, mouthH - 8);
-      ctx.quadraticCurveTo(104, mouthH, 96, mouthH);
-      ctx.lineTo(2, mouthH);
+      ctx.moveTo(0, -mouthH);
+      ctx.lineTo(96, -mouthH + 4);
+      ctx.quadraticCurveTo(104, -mouthH + 4, 104, -mouthH + 12);
+      ctx.lineTo(104, -8);
+      ctx.quadraticCurveTo(104, 0, 96, 0);
+      ctx.lineTo(2, 0);
       ctx.closePath();
       ctx.fill();
 
       // Liquid & ice visible inside mixing glass behind strainer!
       ctx.fillStyle = rgbaStr(liquidColor || [230, 240, 244], 0.45);
-      ctx.fillRect(10, 4, 72, mouthH - 12);
+      ctx.fillRect(10, -mouthH + 6, 72, mouthH - 12);
       // Faceted ice held back by strainer spring!
       ctx.fillStyle = 'rgba(235, 248, 255, 0.48)';
-      ctx.fillRect(14, 10, 22, 18);
-      ctx.fillRect(18, 30, 20, 16);
-      ctx.fillRect(42, 16, 20, 20);
+      ctx.fillRect(14, -mouthH + 10, 22, 18);
+      ctx.fillRect(18, -24, 20, 16);
+      ctx.fillRect(42, -38, 20, 20);
 
       // Diamond Yarai crosshatch cut pattern
       ctx.strokeStyle = 'rgba(255, 252, 245, 0.16)';
       ctx.lineWidth = 0.8;
       for (let x = 22; x < 92; x += 14) {
         ctx.beginPath();
-        ctx.moveTo(x, 6);
-        ctx.lineTo(x + 14, mouthH - 6);
-        ctx.moveTo(x + 14, 6);
-        ctx.lineTo(x, mouthH - 6);
+        ctx.moveTo(x, -mouthH + 6);
+        ctx.lineTo(x + 14, -6);
+        ctx.moveTo(x + 14, -mouthH + 6);
+        ctx.lineTo(x, -6);
         ctx.stroke();
       }
 
@@ -440,57 +501,57 @@
       ctx.stroke();
     } else {
       // Chilled Steel Shaker Tin
-      ctx.fillStyle = makeSteelGrad(ctx, 0, 0, 0, mouthH);
+      ctx.fillStyle = makeSteelGrad(ctx, 0, -mouthH, 0, 0);
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(104, 8);
-      ctx.lineTo(104, mouthH - 8);
-      ctx.lineTo(0, mouthH);
+      ctx.moveTo(0, -mouthH);
+      ctx.lineTo(104, -mouthH + 8);
+      ctx.lineTo(104, -8);
+      ctx.lineTo(0, 0);
       ctx.closePath();
       ctx.fill();
 
       // Subtle cold frost mist sheen
       ctx.fillStyle = 'rgba(230, 242, 250, 0.14)';
-      ctx.fillRect(12, 8, 86, mouthH - 16);
+      ctx.fillRect(12, -mouthH + 8, 86, mouthH - 16);
 
       // Brass band near mouth
-      ctx.fillStyle = makeBrassGrad(ctx, 0, 0, 0, mouthH);
-      ctx.fillRect(5, 0, 4.5, mouthH);
+      ctx.fillStyle = makeBrassGrad(ctx, 0, -mouthH, 0, 0);
+      ctx.fillRect(5, -mouthH, 4.5, mouthH);
 
       // Specular streak
       ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-      ctx.fillRect(10, 8, 88, 6);
+      ctx.fillRect(10, -mouthH + 8, 88, 6);
     }
 
     // HAWTHORNE STRAINER seated firmly over the mouth!
-    // Coiled brass spring pressed snugly inside mouth right behind (0, 0)
+    // Coiled brass spring pressed snugly inside mouth right behind lower pouring lip (0, 0)
     ctx.strokeStyle = '#f0cf94';
     ctx.lineWidth = 4.2;
     ctx.beginPath();
-    ctx.moveTo(2, 4);
-    ctx.lineTo(2, mouthH - 4);
+    ctx.moveTo(2, -mouthH + 4);
+    ctx.lineTo(2, -4);
     ctx.stroke();
 
     // Spring coil ridges
     ctx.strokeStyle = '#5e3d18';
     ctx.lineWidth = 1.1;
-    for (let cy = 6; cy < mouthH - 5; cy += 4.5) {
+    for (let cy = -mouthH + 6; cy < -5; cy += 4.5) {
       ctx.beginPath();
       ctx.moveTo(-0.5, cy);
       ctx.lineTo(4.5, cy + 2);
       ctx.stroke();
     }
 
-    // Strainer brass faceplate & handle extending along top rim
-    ctx.fillStyle = makeBrassGrad(ctx, -6, 0, 10, mouthH);
+    // Strainer brass faceplate
+    ctx.fillStyle = makeBrassGrad(ctx, -6, -mouthH, 10, 0);
     ctx.beginPath();
-    ctx.roundRect(-4, 6, 7.5, mouthH - 12, 3);
+    ctx.roundRect(-4, -mouthH + 6, 7.5, mouthH - 12, 3);
     ctx.fill();
 
-    // Strainer handle held back along vessel
-    ctx.fillStyle = makeBrassGrad(ctx, 0, -10, 0, 0);
+    // Strainer handle held neatly along UPPER rim of shaker/mixing glass
+    ctx.fillStyle = makeBrassGrad(ctx, 0, -mouthH - 10, 0, -mouthH);
     ctx.beginPath();
-    ctx.roundRect(-2, -6, 42, 6, 3);
+    ctx.roundRect(-2, -mouthH - 6, 42, 6, 3);
     ctx.fill();
 
     ctx.restore();
@@ -553,8 +614,11 @@
 
       const impactNormX = clamp(0.5 + (spoutRestX - gx) / (glassGeom.topHalfW * 2), 0.25, 0.75);
       const rawSurfaceY = glassGeom.getSurfaceYAt(fluidSim, impactNormX);
-      // For opaque steel shaker tin, stream & drops enter the dark open mouth and vanish behind the steel wall!
-      const surfaceY = glassGeom.type === 'shaker' ? glassGeom.rimY + 3 * glassGeom.scale : rawSurfaceY;
+      // For opaque steel shaker tin, stream & drops enter the open oval mouth and vanish cleanly behind the curved front lip!
+      const dxRatio = clamp((spoutRestX - gx) / Math.max(1, glassGeom.topHalfW), -0.95, 0.95);
+      const shakerFrontLipY =
+        glassGeom.rimY + 8.5 * glassGeom.scale * Math.sqrt(Math.max(0, 1 - dxRatio * dxRatio));
+      const surfaceY = glassGeom.type === 'shaker' ? shakerFrontLipY - 0.8 : rawSurfaceY;
 
       // Special case: Bitters 2 discrete flick dashes
       if (this.isBitters) {
@@ -578,7 +642,14 @@
       if (t >= 0.14 && t < 0.68) {
         if (!this.soundStarted && soundEngine) {
           this.soundStarted = true;
-          soundEngine.startPour(!!this.step.isSoda, this.isViscous);
+          soundEngine.startPour({
+            isSoda: !!this.step.isSoda,
+            isViscous: this.isViscous,
+            isCitrus: this.step.vessel === 'citrus',
+            isStrain: this.isStrain,
+            glassType: glassGeom.type,
+            fillRatio: fluidSim.fill,
+          });
         }
         const pourT = (t - 0.14) / (0.68 - 0.14);
         // Smooth bell-shaped flow rate ramp (fast ramp up, steady flow, gentle taper)
@@ -602,7 +673,7 @@
         fluidSim.applyPourImpact(impactNormX, impactForce, this.streamColor);
 
         if (soundEngine) {
-          soundEngine.updatePourPitch(fluidSim.fill);
+          soundEngine.updatePourPitch(fluidSim.fill, flowIntensity);
         }
 
         // Spawn tiny companion droplets falling alongside the main waist-tapered stream
@@ -753,10 +824,14 @@
         }
         if (!this.soundStarted && soundEngine) {
           this.soundStarted = true;
-          soundEngine.playShakeHit();
+          soundEngine.startSugarPour();
         }
+      } else if (t > 0.72 && !this.soundStopped) {
+        this.soundStopped = true;
+        if (soundEngine) soundEngine.stopSugarPour();
       }
       if (t >= 1) {
+        if (soundEngine) soundEngine.stopSugarPour();
         this.done = true;
         this.active = false;
       }
@@ -786,7 +861,10 @@
       const spoutY = lerp(spoutBaseY - 45, spoutBaseY, entryT);
       const impactNormX = clamp(0.5 + (spoutX - gx) / (glassGeom.topHalfW * 2), 0.25, 0.75);
       const rawSurfaceY = glassGeom.getSurfaceYAt(fluidSim, impactNormX);
-      const surfaceY = glassGeom.type === 'shaker' ? glassGeom.rimY + 3 * glassGeom.scale : rawSurfaceY;
+      const dxRatio = clamp((spoutX - gx) / Math.max(1, glassGeom.topHalfW), -0.95, 0.95);
+      const shakerFrontLipY =
+        glassGeom.rimY + 8.5 * glassGeom.scale * Math.sqrt(Math.max(0, 1 - dxRatio * dxRatio));
+      const surfaceY = glassGeom.type === 'shaker' ? shakerFrontLipY - 0.8 : rawSurfaceY;
 
       // Compute wrist tilt angle strictly pivoting around (spoutX, spoutY)!
       let tiltProgress = 0;
@@ -809,8 +887,13 @@
         const pourT = (t - 0.14) / (0.72 - 0.14);
         const startReach = clamp(pourT / 0.09, 0, 1); // stream descends from spout down to surface!
         const endThin = t > 0.64 ? clamp(1 - (t - 0.64) / 0.08, 0, 1) : 1;
-        const streamBottomY = lerp(spoutY + 6, surfaceY + 4, startReach);
-        const baseW = (this.step.streamWidth || 5.5) * endThin * (0.85 + 0.15 * tiltProgress);
+        const targetBottomY = glassGeom.type === 'shaker' ? surfaceY : surfaceY + 4;
+        const streamBottomY = lerp(spoutY + 6, targetBottomY, startReach);
+        const citrusPulse =
+          this.step.vessel === 'citrus'
+            ? 0.58 + 0.52 * Math.pow(Math.max(0, Math.sin(pourT * Math.PI * 3)), 1.3)
+            : 1.0;
+        const baseW = (this.step.streamWidth || 5.5) * endThin * (0.85 + 0.15 * tiltProgress) * citrusPulse;
 
         if (baseW > 0.45 && streamBottomY > spoutY + 4) {
           this._drawWaistTaperedStream(
@@ -871,22 +954,27 @@
       ctx.translate(spoutX, spoutY);
 
       if (this.isStrain) {
-        const angle = lerp(0.18, -0.78, tiltProgress);
+        // Upright approach (+0.72 rad) -> tilted pour (-0.36 rad) pivoting strictly around LOWER lip (0, 0)!
+        const angle = lerp(0.72, -0.36, tiltProgress);
         ctx.rotate(angle);
         drawStrainingVessel(ctx, this.cocktail.mixingVessel === 'mixing', this.streamColor);
       } else if (this.step.vessel === 'citrus') {
-        const squeezePulse = t >= 0.14 && t < 0.66 ? Math.sin(fluidSim.time * 12) * 0.5 + 0.5 : 0;
+        const pourU = clamp((t - 0.14) / (0.68 - 0.14), 0, 1);
+        const squeezePulse = t >= 0.14 && t < 0.68 ? Math.pow(Math.max(0, Math.sin(pourU * Math.PI * 3)), 1.3) : 0;
         const angle = lerp(0.15, -0.18, tiltProgress);
         ctx.rotate(angle);
         drawCitrusSqueeze(ctx, this.step.citrusType || 'lime', squeezePulse);
       } else if (this.step.vessel === 'bowl') {
-        const angle = lerp(0.08, -0.82, tiltProgress);
+        const angle = lerp(0.08, -0.92, tiltProgress);
         ctx.rotate(angle);
         drawTastingBowl(ctx, this.step.bowlContent || 'sugar');
       } else if (this.step.vessel === 'jigger') {
-        const angle = lerp(0.12, -0.92, tiltProgress);
+        // Upright hold (+1.12 rad) -> natural wrist tilt (-0.44 rad) pouring strictly from LOWER lip (0, 0)!
+        // Use 30ml small end for small pours (<= 20ml), 60ml large end for larger pours!
+        const angle = lerp(1.12, -0.44, tiltProgress);
+        const useSmallSide = (this.step.volume || 0) <= 0.18;
         ctx.rotate(angle);
-        drawPouringJigger(ctx, this.streamColor);
+        drawPouringJigger(ctx, this.streamColor, useSmallSide);
       } else if (this.step.vessel === 'bitters') {
         const angle = lerp(-0.55, -1.28, tiltProgress);
         ctx.rotate(angle);

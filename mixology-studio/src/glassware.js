@@ -8,7 +8,7 @@
   // ==================== GLASS GEOMETRY MODEL ====================
   class GlassGeometry {
     constructor(type, cx, counterBaseY, scale = 1, hasSaltRim = false) {
-      this.type = type; // 'rocks' | 'highball' | 'coupe' | 'martini' | 'mixing' | 'shaker'
+      this.type = type; // 'rocks' | 'highball' | 'coupe' | 'martini' | 'flute' | 'hurricane' | 'mule' | 'irish' | 'mixing' | 'shaker'
       this.cx = cx;
       this.baseY = counterBaseY;
       this.scale = scale;
@@ -26,6 +26,41 @@
         this.stemH = 0;
         this.rimY = this.baseY - this.height;
         this.bottomY = this.baseY - this.baseThick;
+      } else if (this.type === 'flute') {
+        this.topHalfW = 30 * s;
+        this.botHalfW = 14 * s;
+        this.bowlH = 128 * s;
+        this.stemH = 74 * s;
+        this.height = this.bowlH + this.stemH;
+        this.baseThick = 7 * s;
+        this.rimY = this.baseY - this.height;
+        this.bottomY = this.rimY + this.bowlH;
+      } else if (this.type === 'hurricane') {
+        this.topHalfW = 48 * s;
+        this.botHalfW = 34 * s;
+        this.bowlH = 162 * s;
+        this.stemH = 38 * s;
+        this.height = this.bowlH + this.stemH;
+        this.baseThick = 8 * s;
+        this.rimY = this.baseY - this.height;
+        this.bottomY = this.rimY + this.bowlH;
+      } else if (this.type === 'mule') {
+        this.topHalfW = 54 * s;
+        this.botHalfW = 48 * s;
+        this.height = 146 * s;
+        this.baseThick = 14 * s;
+        this.stemH = 0;
+        this.rimY = this.baseY - this.height;
+        this.bottomY = this.baseY - this.baseThick;
+      } else if (this.type === 'irish') {
+        this.topHalfW = 46 * s;
+        this.botHalfW = 28 * s;
+        this.bowlH = 136 * s;
+        this.stemH = 44 * s;
+        this.height = this.bowlH + this.stemH;
+        this.baseThick = 8 * s;
+        this.rimY = this.baseY - this.height;
+        this.bottomY = this.rimY + this.bowlH;
       } else if (this.type === 'coupe') {
         this.topHalfW = 72 * s;
         this.botHalfW = 24 * s;
@@ -85,6 +120,18 @@
         const curve = Math.sqrt(Math.max(0.06, 1 - Math.pow(u, 2.25)));
         return Math.max(8 * this.scale, this.topHalfW * curve - wall);
       }
+      if (this.type === 'flute') {
+        const taper = u < 0.72 ? lerp(1.0, 0.9, u / 0.72) : lerp(0.9, 0.24, (u - 0.72) / 0.28);
+        return Math.max(6 * this.scale, this.topHalfW * taper - wall);
+      }
+      if (this.type === 'hurricane') {
+        const bulge = 1 + Math.sin(u * Math.PI * 1.45 - 0.35) * 0.22 - u * 0.16;
+        return Math.max(12 * this.scale, this.topHalfW * bulge - wall);
+      }
+      if (this.type === 'irish') {
+        const tulip = lerp(1.0, 0.64, Math.pow(u, 1.35));
+        return Math.max(10 * this.scale, this.topHalfW * tulip - wall);
+      }
       if (this.type === 'martini') {
         // Sharp linear V-cone
         return Math.max(2 * this.scale, lerp(this.topHalfW, this.botHalfW, u) - wall);
@@ -114,36 +161,50 @@
       return baseY + fluidSim.getWaveOffset(normX) * this.scale;
     }
 
-    // Trace interior clip path of the glass bowl
+    // Trace interior clip path of the glass bowl (closes smoothly along curved back rim, never a flat cut across the mouth!)
     traceInteriorPath(ctx) {
       const cx = this.cx;
       const topY = this.rimY;
       const botY = this.bottomY;
       const wall = 3.2 * this.scale;
+      const rimRy =
+        (this.type === 'martini' || this.type === 'coupe' ? 11.5 : this.type === 'flute' ? 5.2 : 8.2) * this.scale;
+      const tw = this.topHalfW - wall;
 
       ctx.beginPath();
       if (this.type === 'coupe') {
-        const tw = this.topHalfW - wall;
         ctx.moveTo(cx - tw, topY);
         ctx.bezierCurveTo(cx - tw, topY + this.bowlH * 0.76, cx - tw * 0.42, botY, cx, botY);
         ctx.bezierCurveTo(cx + tw * 0.42, botY, cx + tw, topY + this.bowlH * 0.76, cx + tw, topY);
-        ctx.closePath();
+      } else if (this.type === 'flute') {
+        ctx.moveTo(cx - tw, topY);
+        ctx.lineTo(cx - tw * 0.88, topY + this.bowlH * 0.74);
+        ctx.quadraticCurveTo(cx - tw * 0.45, botY, cx, botY);
+        ctx.quadraticCurveTo(cx + tw * 0.45, botY, cx + tw * 0.88, topY + this.bowlH * 0.74);
+        ctx.lineTo(cx + tw, topY);
+      } else if (this.type === 'hurricane') {
+        ctx.moveTo(cx - tw, topY);
+        ctx.bezierCurveTo(cx - tw * 0.78, topY + this.bowlH * 0.34, cx - tw * 1.18, topY + this.bowlH * 0.72, cx - tw * 0.56, botY - 4 * this.scale);
+        ctx.quadraticCurveTo(cx, botY + 3 * this.scale, cx + tw * 0.56, botY - 4 * this.scale);
+        ctx.bezierCurveTo(cx + tw * 1.18, topY + this.bowlH * 0.72, cx + tw * 0.78, topY + this.bowlH * 0.34, cx + tw, topY);
+      } else if (this.type === 'irish') {
+        ctx.moveTo(cx - tw, topY);
+        ctx.bezierCurveTo(cx - tw * 0.96, topY + this.bowlH * 0.65, cx - tw * 0.68, botY, cx, botY);
+        ctx.bezierCurveTo(cx + tw * 0.68, botY, cx + tw * 0.96, topY + this.bowlH * 0.65, cx + tw, topY);
       } else if (this.type === 'martini') {
-        const tw = this.topHalfW - wall;
         ctx.moveTo(cx - tw, topY);
         ctx.lineTo(cx, botY);
         ctx.lineTo(cx + tw, topY);
-        ctx.closePath();
       } else {
-        const tw = this.topHalfW - wall;
         const bw = this.botHalfW - wall;
         ctx.moveTo(cx - tw, topY);
         ctx.lineTo(cx - bw, botY - 4 * this.scale);
         ctx.quadraticCurveTo(cx - bw, botY + 2 * this.scale, cx, botY + 3 * this.scale);
         ctx.quadraticCurveTo(cx + bw, botY + 2 * this.scale, cx + bw, botY - 4 * this.scale);
         ctx.lineTo(cx + tw, topY);
-        ctx.closePath();
       }
+      ctx.ellipse(cx, topY, tw, rimRy, 0, 0, Math.PI, true);
+      ctx.closePath();
     }
   }
 
@@ -246,11 +307,12 @@
         if (this.enterT >= 0.75 && this.enterT - dt / 0.48 < 0.75) {
           // Spoon enters liquid surface -> entry ripple!
           fluidSim.applyRipple(0.5 + 0.35 * Math.cos(this.angle), 38, null, false);
-          if (soundEngine) soundEngine.playStirClink();
+          if (soundEngine) soundEngine.playStirClink(glassGeom.type);
         }
         if (this.enterT >= 1) {
           this.enterT = 1;
           this.phase = 'stir';
+          if (soundEngine) soundEngine.startStir(glassGeom.type);
         }
         return;
       }
@@ -272,12 +334,15 @@
         const progress = clamp(this.totalAngle / this.targetAngle, 0, 1);
         fluidSim.mixProgress = Math.max(fluidSim.mixProgress, Math.pow(progress, 0.85));
 
-        // Subtle periodic ice clink while stirring briskly
+        // Continuous silky swirl sound + occasional delicate ice-against-glass tink
+        if (soundEngine) {
+          soundEngine.updateStir(this.omega, this.angle);
+        }
         if (this.omega > 2.2) {
           this.clinkAccum += dAngle;
-          if (this.clinkAccum > Math.PI * 1.45) {
+          if (this.clinkAccum > Math.PI * (1.75 + Math.random() * 0.6)) {
             this.clinkAccum = 0;
-            if (soundEngine) soundEngine.playStirClink();
+            if (soundEngine) soundEngine.playStirClink(glassGeom.type);
           }
         }
 
@@ -285,6 +350,7 @@
           this.phase = 'exit';
           this.exitT = 0;
           fluidSim.mixProgress = 1;
+          if (soundEngine) soundEngine.stopStir();
         }
         return;
       }
@@ -470,7 +536,7 @@
         if (this.capT >= 1) {
           this.capT = 1;
           this.phase = 'shake';
-          if (soundEngine) soundEngine.playIceClink(0.7);
+          if (soundEngine) soundEngine.playIceClink(0.55, 'cubes', 'shaker', true);
         }
         return;
       }
@@ -491,9 +557,10 @@
           fluidSim.mixProgress = this.frostLevel;
           fluidSim.applySlosh(curSin, this.shakeSpeed * 5.2);
 
-          // Rhythmic crisp ice-against-steel hit on stroke reversals!
+          // Rhythmic crisp ice-against-steel hit alternating bright cap upstroke / deep base downstroke!
           if ((prevSin >= 0 && curSin < 0) || (prevSin <= 0 && curSin > 0)) {
-            if (soundEngine) soundEngine.playShakeHit();
+            const isUpstroke = curSin < 0;
+            if (soundEngine) soundEngine.playShakeHit(isUpstroke, clamp(this.shakeSpeed / 12, 0.5, 1.25));
           }
         }
 
@@ -736,11 +803,24 @@
     ctx.save();
 
     if (g.type === 'shaker') {
-      // Open-top stainless steel shaker tin back interior
-      ctx.fillStyle = '#242220';
+      // Open-top stainless steel shaker tin recessed interior mouth (full 3D oval opening)
+      const rimRy = 8.5 * s;
+      const mouthGrad = ctx.createLinearGradient(cx - g.topHalfW, rimY - rimRy, cx + g.topHalfW, rimY + rimRy);
+      mouthGrad.addColorStop(0, '#3a3734');
+      mouthGrad.addColorStop(0.45, '#1d1b19');
+      mouthGrad.addColorStop(0.82, '#2d2a27');
+      mouthGrad.addColorStop(1, '#141210');
+      ctx.fillStyle = mouthGrad;
       ctx.beginPath();
-      ctx.ellipse(cx, rimY, g.topHalfW, 8.5 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, rimY, g.topHalfW, rimRy, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Subtle rear lip rim highlight along back arc
+      ctx.strokeStyle = 'rgba(235, 228, 218, 0.44)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(cx, rimY, g.topHalfW, rimRy, 0, Math.PI, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
       return;
     }
@@ -917,16 +997,19 @@
     g.traceInteriorPath(ctx);
     ctx.clip();
 
-    // Build exact wavy surface polygon from wave heightfield h[0..N-1]
+    // Build exact wavy surface polygon mapped tightly across the actual interior liquid width
+    // so r = ±1 sits right at the left/right glass walls (vortex climbs visibly up both walls!)
+    const surfHalfW = g.innerHalfWAtY(baseY) + 2.5 * s;
     const N = fluidSim.N;
     ctx.beginPath();
+    ctx.moveTo(cx - topHalfW, baseY + fluidSim.getWaveOffset(0) * s);
     for (let i = 0; i < N; i++) {
       const u = i / (N - 1);
-      const wx = cx - topHalfW + u * topHalfW * 2;
+      const wx = cx - surfHalfW + u * surfHalfW * 2;
       const wy = baseY + fluidSim.getWaveOffset(u) * s;
-      if (i === 0) ctx.moveTo(wx, wy);
-      else ctx.lineTo(wx, wy);
+      ctx.lineTo(wx, wy);
     }
+    ctx.lineTo(cx + topHalfW, baseY + fluidSim.getWaveOffset(1) * s);
     ctx.lineTo(cx + topHalfW, botY + 12);
     ctx.lineTo(cx - topHalfW, botY + 12);
     ctx.closePath();
@@ -1012,19 +1095,22 @@
     if (fluidSim.foam > 0.02) {
       const foamH = 17 * s * fluidSim.foam;
       ctx.beginPath();
+      ctx.moveTo(cx - topHalfW, baseY + fluidSim.getWaveOffset(0) * s - 2 * s);
       for (let i = 0; i < N; i++) {
         const u = i / (N - 1);
-        const wx = cx - topHalfW + u * topHalfW * 2;
+        const wx = cx - surfHalfW + u * surfHalfW * 2;
         const wy = baseY + fluidSim.getWaveOffset(u) * s - 2 * s;
-        if (i === 0) ctx.moveTo(wx, wy);
-        else ctx.lineTo(wx, wy);
+        ctx.lineTo(wx, wy);
       }
+      ctx.lineTo(cx + topHalfW, baseY + fluidSim.getWaveOffset(1) * s - 2 * s);
+      ctx.lineTo(cx + topHalfW, baseY + fluidSim.getWaveOffset(1) * s + foamH);
       for (let i = N - 1; i >= 0; i--) {
         const u = i / (N - 1);
-        const wx = cx - topHalfW + u * topHalfW * 2;
+        const wx = cx - surfHalfW + u * surfHalfW * 2;
         const wy = baseY + fluidSim.getWaveOffset(u) * s + foamH;
         ctx.lineTo(wx, wy);
       }
+      ctx.lineTo(cx - topHalfW, baseY + fluidSim.getWaveOffset(0) * s + foamH);
       ctx.closePath();
 
       const foamGrad = ctx.createLinearGradient(0, baseY - 3 * s, 0, baseY + foamH);
@@ -1037,8 +1123,8 @@
 
     ctx.restore(); // end liquid clip
 
-    // 8. Top Elliptical Perspective Liquid Surface Sheen (gives real 3D liquid top!)
-    const surfHalfW = g.innerHalfWAtY(baseY);
+    // 8. Top 3D Perspective Liquid Surface Sheen (curves into a genuine concave funnel during stirring!)
+    const actualSurfHalfW = g.innerHalfWAtY(baseY);
     const blended = fluidSim.getBlendedColor();
     const topSurfaceColor =
       fluidSim.foam > 0.3
@@ -1049,21 +1135,51 @@
             clamp(blended.color[2] + 24, 0, 255),
           ];
 
-    ctx.fillStyle = rgbaStr(topSurfaceColor, fluidSim.foam > 0.3 ? 0.55 : 0.24);
+    // Curved 3D meniscus ribbon following the exact wave & concave vortex profile (back lip arched slightly up, front lip following wave)
+    const rimDepth = (5.2 + fluidSim.vortexStrength * 3.8) * s;
+    ctx.fillStyle = rgbaStr(topSurfaceColor, fluidSim.foam > 0.3 ? 0.52 : 0.25);
     ctx.beginPath();
-    ctx.ellipse(cx, baseY + fluidSim.getWaveOffset(0.5) * s, surfHalfW, 5.5 * s, 0, 0, Math.PI * 2);
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1);
+      const r = u * 2 - 1;
+      const wx = cx - actualSurfHalfW + u * actualSurfHalfW * 2;
+      const wy = baseY + fluidSim.getWaveOffset(u) * s - rimDepth * Math.sqrt(Math.max(0, 1 - r * r));
+      if (i === 0) ctx.moveTo(wx, wy);
+      else ctx.lineTo(wx, wy);
+    }
+    for (let i = N - 1; i >= 0; i--) {
+      const u = i / (N - 1);
+      const r = u * 2 - 1;
+      const wx = cx - actualSurfHalfW + u * actualSurfHalfW * 2;
+      const wy = baseY + fluidSim.getWaveOffset(u) * s + rimDepth * 0.62 * Math.sqrt(Math.max(0, 1 - r * r));
+      ctx.lineTo(wx, wy);
+    }
+    ctx.closePath();
     ctx.fill();
+
+    // Subtle interior funnel depth shade inside the spinning vortex depression
+    if (fluidSim.vortexStrength > 0.08) {
+      const centerDipY = baseY + fluidSim.getWaveOffset(0.5) * s;
+      const funnel = ctx.createRadialGradient(cx, centerDipY - 2 * s, 2 * s, cx, centerDipY, actualSurfHalfW * 0.58);
+      funnel.addColorStop(0, `rgba(12, 4, 2, ${(0.28 * fluidSim.vortexStrength).toFixed(3)})`);
+      funnel.addColorStop(1, 'rgba(12, 4, 2, 0)');
+      ctx.fillStyle = funnel;
+      ctx.beginPath();
+      ctx.ellipse(cx, centerDipY, actualSurfHalfW * 0.56, 7.5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore(); // end interior clip
   }
 
-  // ---------- PASS 2 & 5: Faceted Refracting Ice Cubes (Split by Back/Front depthZ!) ----------
+  // ---------- PASS 2 & 5: Faceted Refracting Ice Cubes (True Bottom-Up Gravity & Buoyancy — ZERO Floating!) ----------
   function _drawIceHalf(ctx, g, fluidSim, isFrontHalf) {
     if (fluidSim.ice.length === 0 || g.type === 'shaker') return;
 
     const s = g.scale;
     const cx = g.cx;
-    const liqBaseY = g.getLiquidBaseY(Math.max(0.28, fluidSim.fill));
+    const hasLiquid = fluidSim.fill > 0.04;
+    const actualLiqY = hasLiquid ? g.getLiquidBaseY(fluidSim.fill) : g.bottomY;
     const blended = fluidSim.getBlendedColor();
 
     // Filter cubes for this depth half & sort back-to-front
@@ -1074,28 +1190,163 @@
     if (subset.length === 0) return;
 
     ctx.save();
-    // Clip cubes to glass interior when landed; allow entering from above rim while falling!
+    // Clip cubes to glass interior horizontally (and allow entering from above rim while falling!)
     ctx.beginPath();
     ctx.rect(cx - g.topHalfW - 12, g.rimY - 220 * s, g.topHalfW * 2 + 24, g.bottomY - (g.rimY - 220 * s) + 2 * s);
     ctx.clip();
 
+    // For crushed ice: uniform rowStep + soft domed frosted crystal-ice core behind tightly interlocking shards
+    // (zero straight rectangular edge, zero air gaps, unmistakable frosty crushed ice instead of gray pebbles!)
+    const isCrushed = subset[0].style === 'crushed';
+    const totalRows = isCrushed ? (subset[0].totalRows || 12) : 1;
+    const targetPileH = isCrushed ? Math.min(g.liquidZoneH * 0.78, g.topHalfW * 2.75) : 0;
+    const rowStep = isCrushed ? targetPileH / totalRows : 0;
+    const chipBase = isCrushed ? Math.max(g.topHalfW * 0.34, rowStep * 1.65) : 0;
+
+    if (isCrushed && !isFrontHalf) {
+      let maxLandedRow = -1;
+      for (const c of fluidSim.ice) {
+        if (c.landed && (c.stackRow || 0) > maxLandedRow) maxLandedRow = c.stackRow || 0;
+      }
+      if (maxLandedRow >= 0) {
+        const topCenterY = Math.max(g.rimY + 14 * s, g.bottomY - chipBase * 0.38 - maxLandedRow * rowStep);
+        const sideShoulderY = Math.min(g.bottomY - 6 * s, topCenterY + rowStep * 2.0);
+        ctx.save();
+        g.traceInteriorPath(ctx);
+        ctx.clip();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - g.topHalfW, g.bottomY + 6 * s);
+        ctx.lineTo(cx - g.topHalfW, sideShoulderY);
+        ctx.quadraticCurveTo(cx, topCenterY - rowStep * 0.8, cx + g.topHalfW, sideShoulderY);
+        ctx.lineTo(cx + g.topHalfW, g.bottomY + 6 * s);
+        ctx.closePath();
+
+        // Feathered glacial snow-ice body fading smoothly to transparent at the domed crest
+        const iceBedGrad = ctx.createLinearGradient(0, topCenterY - rowStep * 0.7, 0, g.bottomY);
+        iceBedGrad.addColorStop(0, 'rgba(222, 245, 255, 0)');
+        iceBedGrad.addColorStop(0.15, 'rgba(220, 244, 255, 0.34)');
+        iceBedGrad.addColorStop(0.55, 'rgba(202, 234, 250, 0.24)');
+        iceBedGrad.addColorStop(1, 'rgba(190, 224, 242, 0.28)');
+        ctx.fillStyle = iceBedGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     for (const cube of subset) {
-      const restY =
-        cube.style === 'crushed'
-          ? lerp(g.bottomY - 12 * s, g.rimY + 24 * s, cube.yNorm)
-          : cube.style === 'king'
-          ? lerp(liqBaseY + 14 * s, g.bottomY - 30 * s, 0.45)
-          : lerp(liqBaseY + 8 * s, g.bottomY - 22 * s, 1 - cube.yNorm * 0.72);
+      const sz = isCrushed
+        ? chipBase * (0.86 + (cube.size - 0.165) * 5.0)
+        : g.topHalfW * 1.45 * cube.size;
+      let restY;
 
-      // Float dynamically with local live wave height when landed!
-      const waveBob = cube.landed && fluidSim.fill > 0.1 ? fluidSim.getWaveOffset(cube.normX) * s * 0.72 : 0;
-      const cy = Math.min(g.bottomY - 10 * s, restY + waveBob) + cube.dropOffset * s;
+      if (isCrushed) {
+        // Uniform rowStep bottom-up packing — NO random per-shard pitch drift, ZERO floating shards!
+        const packedY = g.bottomY - chipBase * 0.38 - (cube.stackRow || 0) * rowStep + (cube.yJitter || 0) * rowStep;
+        restY = Math.max(g.rimY + 14 * s, packedY);
+      } else if (cube.style === 'king') {
+        // King cube sits squarely on glass floor until deep liquid lifts it gently!
+        const floorY = g.bottomY - sz * 0.52;
+        const floatY = actualLiqY + sz * 0.46;
+        restY = hasLiquid ? Math.min(floorY, floatY) : floorY;
+      } else {
+        // Standard / large cubes: rest solidly on bottom (row 0) or directly on bottom cube (row 1);
+        // Archimedes buoyancy ONLY lifts them up once actual liquid level rises above them!
+        const floorY = g.bottomY - sz * 0.52 - (cube.stackRow || 0) * (sz * 0.78);
+        const floatY = actualLiqY + sz * (0.28 + (cube.submergeDepth || 0.4) * 0.65);
+        restY = hasLiquid ? Math.min(floorY, floatY) : floorY;
+      }
+
+      // Only bob with surface waves when actually floating in liquid!
+      const isFloating = !isCrushed && hasLiquid && cube.landed && restY <= actualLiqY + sz * 1.05;
+      const waveBob = isFloating ? fluidSim.getWaveOffset(cube.normX) * s * 0.62 : 0;
+      const cy = Math.min(g.bottomY - sz * 0.4, restY + waveBob) + cube.dropOffset * s;
       const hw = g.innerHalfWAtY(clamp(cy, g.rimY, g.bottomY));
-      const sz = g.topHalfW * 1.45 * cube.size;
-      const maxOff = Math.max(4, hw - sz * 0.56);
+      const maxOff = Math.max(4, hw - sz * (isCrushed ? 0.38 : 0.52));
       const x = cx + (cube.normX * 2 - 1) * maxOff;
+      const isSubmerged = hasLiquid && cy > actualLiqY - sz * 0.2;
 
-      _drawFacetedIceCube(ctx, x, cy, sz, cube.angle, cube.style, blended, fluidSim.fill > 0.08 && cy > liqBaseY - sz * 0.35);
+      if (isCrushed) {
+        _drawCrushedIceChip(ctx, x, cy, sz, cube.angle, cube.variant || 0, !!cube.sparkle, blended, isSubmerged);
+      } else {
+        _drawFacetedIceCube(ctx, x, cy, sz, cube.angle, cube.style, blended, isSubmerged);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function _drawCrushedIceChip(ctx, x, y, sz, angle, variant, sparkle, liquidTint, isSubmerged) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const h = sz * 0.52;
+
+    // Trace one of 4 sharp irregular crystalline chip silhouettes
+    ctx.beginPath();
+    if (variant === 0) {
+      ctx.moveTo(-h * 0.82, -h * 0.22);
+      ctx.lineTo(h * 0.06, -h * 0.9);
+      ctx.lineTo(h * 0.88, -h * 0.08);
+      ctx.lineTo(h * 0.14, h * 0.84);
+      ctx.lineTo(-h * 0.7, h * 0.5);
+    } else if (variant === 1) {
+      ctx.moveTo(-h * 0.86, -h * 0.52);
+      ctx.lineTo(h * 0.74, -h * 0.8);
+      ctx.lineTo(h * 0.9, h * 0.28);
+      ctx.lineTo(-h * 0.2, h * 0.86);
+    } else if (variant === 2) {
+      ctx.moveTo(-h * 0.74, -h * 0.74);
+      ctx.lineTo(h * 0.5, -h * 0.64);
+      ctx.lineTo(h * 0.92, h * 0.12);
+      ctx.lineTo(h * 0.26, h * 0.86);
+      ctx.lineTo(-h * 0.82, h * 0.34);
+    } else {
+      ctx.moveTo(-h * 0.64, -h * 0.84);
+      ctx.lineTo(h * 0.66, -h * 0.66);
+      ctx.lineTo(h * 0.78, h * 0.52);
+      ctx.lineTo(-h * 0.42, h * 0.82);
+      ctx.lineTo(-h * 0.88, h * 0.06);
+    }
+    ctx.closePath();
+
+    // Glacial frosty crystal fill (bright icy blue-white above surface; translucent wet jewel tint below!)
+    const tintR = isSubmerged ? lerp(230, liquidTint.color[0], 0.3) : 214;
+    const tintG = isSubmerged ? lerp(246, liquidTint.color[1], 0.3) : 240;
+    const tintB = isSubmerged ? lerp(255, liquidTint.color[2], 0.3) : 255;
+
+    const grad = ctx.createLinearGradient(-h, -h, h, h);
+    grad.addColorStop(0, isSubmerged ? 'rgba(255, 255, 255, 0.74)' : 'rgba(255, 255, 255, 0.86)');
+    grad.addColorStop(0.48, `rgba(${Math.round(tintR)}, ${Math.round(tintG)}, ${Math.round(tintB)}, ${isSubmerged ? 0.46 : 0.56})`);
+    grad.addColorStop(1, `rgba(${Math.round(tintR * 0.8)}, ${Math.round(tintG * 0.88)}, ${Math.round(tintB * 0.96)}, ${isSubmerged ? 0.38 : 0.44})`);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Sharp diagonal crystal cleavage plane catching overhead bar light
+    ctx.fillStyle = isSubmerged ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.38)';
+    ctx.beginPath();
+    ctx.moveTo(-h * 0.66, -h * 0.52);
+    ctx.lineTo(h * 0.42, -h * 0.68);
+    ctx.lineTo(-h * 0.12, h * 0.32);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp frosty specular edge highlight on top-left crystal rim
+    ctx.strokeStyle = isSubmerged ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.84)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-h * 0.72, -h * 0.36);
+    ctx.lineTo(h * 0.16, -h * 0.82);
+    ctx.lineTo(h * 0.76, -h * 0.16);
+    ctx.stroke();
+
+    // Pinpoint frosty crystal sparkle glint on select chips
+    if (sparkle) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(-h * 0.18, -h * 0.34, Math.max(0.9, sz * 0.065), 0, Math.PI * 2);
+      ctx.fill();
     }
 
     ctx.restore();
@@ -1109,21 +1360,23 @@
     const h = sz * 0.5;
     const r = style === 'crushed' ? sz * 0.14 : sz * 0.16;
 
-    // 1. Soft refractive shadow under cube
-    ctx.fillStyle = 'rgba(10, 6, 4, 0.24)';
-    ctx.beginPath();
-    ctx.roundRect(-h + 2, -h + 3, sz, sz, r);
-    ctx.fill();
+    // 1. Soft refractive shadow under cube (skip dark pebble-like shadow on crushed ice so it stays icy bright!)
+    if (style !== 'crushed') {
+      ctx.fillStyle = 'rgba(10, 6, 4, 0.24)';
+      ctx.beginPath();
+      ctx.roundRect(-h + 2, -h + 3, sz, sz, r);
+      ctx.fill();
+    }
 
     // 2. Main crystal translucent ice body tinted subtly by submerged cocktail color!
-    const tintR = isSubmerged ? lerp(232, liquidTint.color[0], 0.34) : 232;
-    const tintG = isSubmerged ? lerp(244, liquidTint.color[1], 0.34) : 244;
-    const tintB = isSubmerged ? lerp(252, liquidTint.color[2], 0.34) : 252;
+    const tintR = isSubmerged ? lerp(236, liquidTint.color[0], style === 'crushed' ? 0.2 : 0.34) : 238;
+    const tintG = isSubmerged ? lerp(246, liquidTint.color[1], style === 'crushed' ? 0.2 : 0.34) : 248;
+    const tintB = isSubmerged ? lerp(255, liquidTint.color[2], style === 'crushed' ? 0.2 : 0.34) : 255;
 
     const grad = ctx.createLinearGradient(-h, -h, h, h);
-    grad.addColorStop(0, `rgba(250, 254, 255, 0.52)`);
-    grad.addColorStop(0.45, `rgba(${Math.round(tintR)}, ${Math.round(tintG)}, ${Math.round(tintB)}, 0.26)`);
-    grad.addColorStop(1, `rgba(${Math.round(tintR * 0.85)}, ${Math.round(tintG * 0.88)}, ${Math.round(tintB * 0.92)}, 0.42)`);
+    grad.addColorStop(0, style === 'crushed' ? 'rgba(252, 255, 255, 0.68)' : 'rgba(250, 254, 255, 0.52)');
+    grad.addColorStop(0.45, `rgba(${Math.round(tintR)}, ${Math.round(tintG)}, ${Math.round(tintB)}, ${style === 'crushed' ? 0.42 : 0.26})`);
+    grad.addColorStop(1, `rgba(${Math.round(tintR * 0.88)}, ${Math.round(tintG * 0.91)}, ${Math.round(tintB * 0.96)}, ${style === 'crushed' ? 0.52 : 0.42})`);
 
     ctx.fillStyle = grad;
     if (style === 'crushed') {
@@ -1187,16 +1440,17 @@
     const baseY = g.getLiquidBaseY(fluidSim.fill);
     const topHalfW = g.topHalfW + 8 * s;
 
-    // Bright gleaming liquid meniscus line along live wave crest
+    // Bright gleaming liquid meniscus line along live wave crest (tight to actual liquid width!)
+    const surfHalfW = g.innerHalfWAtY(baseY) + 2.5 * s;
     ctx.save();
     g.traceInteriorPath(ctx);
     ctx.clip();
-    ctx.strokeStyle = fluidSim.foam > 0.3 ? 'rgba(255, 252, 245, 0.72)' : 'rgba(255, 250, 236, 0.58)';
-    ctx.lineWidth = 1.6 * s;
+    ctx.strokeStyle = fluidSim.foam > 0.3 ? 'rgba(255, 252, 245, 0.72)' : 'rgba(255, 250, 236, 0.64)';
+    ctx.lineWidth = 1.7 * s;
     ctx.beginPath();
     for (let i = 0; i < fluidSim.N; i++) {
       const u = i / (fluidSim.N - 1);
-      const wx = cx - topHalfW + u * topHalfW * 2;
+      const wx = cx - surfHalfW + u * surfHalfW * 2;
       const wy = baseY + fluidSim.getWaveOffset(u) * s;
       if (i === 0) ctx.moveTo(wx, wy);
       else ctx.lineTo(wx, wy);
@@ -1230,36 +1484,48 @@
     ctx.save();
 
     if (g.type === 'shaker') {
-      // Open stainless shaker tin outer front shell!
+      // Open stainless shaker tin outer front shell: top edge curves along the front rim ellipse (NO flat horizontal cutoff!)
+      const rimRy = 8.5 * s;
       ctx.beginPath();
       ctx.moveTo(cx - g.topHalfW, rimY);
       ctx.lineTo(cx - g.botHalfW, g.baseY - 4 * s);
       ctx.quadraticCurveTo(cx, g.baseY + 4 * s, cx + g.botHalfW, g.baseY - 4 * s);
       ctx.lineTo(cx + g.topHalfW, rimY);
+      ctx.ellipse(cx, rimY, g.topHalfW, rimRy, 0, 0, Math.PI, false);
       ctx.closePath();
       ctx.fillStyle = makeSteelGrad(ctx, cx - g.topHalfW, 0, cx + g.topHalfW, 0);
       ctx.fill();
 
-      // Brass upper collar band
-      ctx.fillStyle = makeBrassGrad(ctx, cx - g.topHalfW, 0, cx + g.topHalfW, 0);
-      ctx.fillRect(cx - g.topHalfW + 1, rimY + 6 * s, g.topHalfW * 2 - 2, 5.5 * s);
-
-      // Front steel lip rim
-      ctx.strokeStyle = '#efeae0';
-      ctx.lineWidth = 2.0;
+      // Perspective-curved brass upper collar band wrapped smoothly around the tapered cylinder!
+      ctx.save();
+      ctx.clip();
+      const bandTopY = rimY + 7.5 * s;
+      const bandH = 5.5 * s;
       ctx.beginPath();
-      ctx.ellipse(cx, rimY, g.topHalfW, 8.5 * s, 0, 0, Math.PI);
-      ctx.stroke();
+      ctx.ellipse(cx, bandTopY, g.topHalfW + 1, rimRy, 0, 0, Math.PI, false);
+      ctx.ellipse(cx, bandTopY + bandH, g.topHalfW + 1, rimRy, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fillStyle = makeBrassGrad(ctx, cx - g.topHalfW, 0, cx + g.topHalfW, 0);
+      ctx.fill();
 
-      // Vertical brushed steel reflection
+      // Vertical brushed steel reflection cleanly starting below curved brass band
       ctx.fillStyle = 'rgba(255, 252, 245, 0.32)';
       ctx.beginPath();
-      ctx.moveTo(cx - g.topHalfW * 0.56, rimY + 14 * s);
+      ctx.moveTo(cx - g.topHalfW * 0.56, rimY + 23 * s);
       ctx.lineTo(cx - g.botHalfW * 0.52, g.baseY - 12 * s);
       ctx.lineTo(cx - g.botHalfW * 0.34, g.baseY - 12 * s);
-      ctx.lineTo(cx - g.topHalfW * 0.38, rimY + 14 * s);
+      ctx.lineTo(cx - g.topHalfW * 0.38, rimY + 23 * s);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
+
+      // Crisp front steel lip rim matching the exact top curve of the shell
+      ctx.strokeStyle = '#efeae0';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.ellipse(cx, rimY, g.topHalfW, rimRy, 0, 0, Math.PI, false);
+      ctx.stroke();
+
       ctx.restore();
       return;
     }
@@ -1287,11 +1553,81 @@
     // Crisp outer glass wall outlines
     ctx.strokeStyle = 'rgba(255, 250, 242, 0.42)';
     ctx.lineWidth = 1.6 * s;
-    if (g.type === 'coupe') {
+    if (g.type === 'mule') {
+      // Warm hammered burnished copper Moscow Mule / Julep cup accent rim & curved brass handle!
+      ctx.save();
+      ctx.strokeStyle = makeBrassGrad(ctx, cx + g.topHalfW, rimY + 18 * s, cx + g.topHalfW + 30 * s, botY - 16 * s);
+      ctx.lineWidth = 5.5 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + g.topHalfW - 2 * s, rimY + 22 * s);
+      ctx.bezierCurveTo(cx + g.topHalfW + 32 * s, rimY + 22 * s, cx + g.botHalfW + 30 * s, botY - 22 * s, cx + g.botHalfW - 2 * s, botY - 22 * s);
+      ctx.stroke();
+
+      // Translucent smoked copper sheen curving cleanly along front rim ellipse (NO flat horizontal top line!)
+      const muleRimRy = 8.2 * s;
+      const cop = ctx.createLinearGradient(cx - g.topHalfW, 0, cx + g.topHalfW, 0);
+      cop.addColorStop(0, 'rgba(138, 66, 32, 0.68)');
+      cop.addColorStop(0.28, 'rgba(226, 138, 86, 0.32)');
+      cop.addColorStop(0.55, 'rgba(246, 178, 128, 0.22)');
+      cop.addColorStop(0.84, 'rgba(182, 92, 46, 0.46)');
+      cop.addColorStop(1, 'rgba(104, 46, 20, 0.72)');
+      ctx.fillStyle = cop;
+      ctx.beginPath();
+      ctx.moveTo(cx - g.topHalfW, rimY);
+      ctx.lineTo(cx - g.botHalfW, g.baseY - 4 * s);
+      ctx.quadraticCurveTo(cx, g.baseY + 5 * s, cx + g.botHalfW, g.baseY - 4 * s);
+      ctx.lineTo(cx + g.topHalfW, rimY);
+      ctx.ellipse(cx, rimY, g.topHalfW, muleRimRy, 0, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.fill();
+
+      // Stroke side & bottom outer walls only (curved top rim is drawn by front/back ellipses)
+      ctx.strokeStyle = 'rgba(248, 198, 152, 0.56)';
+      ctx.lineWidth = 1.8 * s;
+      ctx.beginPath();
+      ctx.moveTo(cx - g.topHalfW, rimY);
+      ctx.lineTo(cx - g.botHalfW, g.baseY - 4 * s);
+      ctx.quadraticCurveTo(cx, g.baseY + 5 * s, cx + g.botHalfW, g.baseY - 4 * s);
+      ctx.lineTo(cx + g.topHalfW, rimY);
+      ctx.stroke();
+      ctx.restore();
+    } else if (g.type === 'coupe') {
       ctx.beginPath();
       ctx.moveTo(cx - g.topHalfW, rimY);
       ctx.bezierCurveTo(cx - g.topHalfW, rimY + g.bowlH * 0.78, cx - g.topHalfW * 0.42, botY + 2 * s, cx, botY + 2 * s);
       ctx.bezierCurveTo(cx + g.topHalfW * 0.42, botY + 2 * s, cx + g.topHalfW, rimY + g.bowlH * 0.78, cx + g.topHalfW, rimY);
+      ctx.stroke();
+    } else if (g.type === 'flute') {
+      ctx.beginPath();
+      ctx.moveTo(cx - g.topHalfW, rimY);
+      ctx.lineTo(cx - g.topHalfW * 0.88, rimY + g.bowlH * 0.74);
+      ctx.quadraticCurveTo(cx - g.topHalfW * 0.45, botY + 2 * s, cx, botY + 2 * s);
+      ctx.quadraticCurveTo(cx + g.topHalfW * 0.45, botY + 2 * s, cx + g.topHalfW * 0.88, rimY + g.bowlH * 0.74);
+      ctx.lineTo(cx + g.topHalfW, rimY);
+      ctx.stroke();
+    } else if (g.type === 'hurricane') {
+      ctx.beginPath();
+      ctx.moveTo(cx - g.topHalfW, rimY);
+      ctx.bezierCurveTo(cx - g.topHalfW * 0.76, rimY + g.bowlH * 0.34, cx - g.topHalfW * 1.18, rimY + g.bowlH * 0.72, cx - g.topHalfW * 0.56, botY - 2 * s);
+      ctx.quadraticCurveTo(cx, botY + 4 * s, cx + g.topHalfW * 0.56, botY - 2 * s);
+      ctx.bezierCurveTo(cx + g.topHalfW * 1.18, rimY + g.bowlH * 0.72, cx + g.topHalfW * 0.76, rimY + g.bowlH * 0.34, cx + g.topHalfW, rimY);
+      ctx.stroke();
+    } else if (g.type === 'irish') {
+      // Crystal ear handle on right side + tulip glass body
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.38)';
+      ctx.lineWidth = 4.5 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + g.topHalfW * 0.94, rimY + 24 * s);
+      ctx.bezierCurveTo(cx + g.topHalfW + 26 * s, rimY + 28 * s, cx + g.topHalfW + 22 * s, botY - 24 * s, cx + g.topHalfW * 0.74, botY - 22 * s);
+      ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(cx - g.topHalfW, rimY);
+      ctx.bezierCurveTo(cx - g.topHalfW * 0.96, rimY + g.bowlH * 0.65, cx - g.topHalfW * 0.68, botY + 2 * s, cx, botY + 2 * s);
+      ctx.bezierCurveTo(cx + g.topHalfW * 0.68, botY + 2 * s, cx + g.topHalfW * 0.96, rimY + g.bowlH * 0.65, cx + g.topHalfW, rimY);
       ctx.stroke();
     } else if (g.type === 'martini') {
       ctx.beginPath();
@@ -1351,7 +1687,8 @@
     ctx.restore();
 
     // Front half of top crystal rim ellipse
-    const rimRy = (g.type === 'martini' || g.type === 'coupe' ? 11.5 : 8.2) * s;
+    const rimRy =
+      (g.type === 'martini' || g.type === 'coupe' ? 11.5 : g.type === 'flute' ? 5.2 : 8.2) * s;
     ctx.strokeStyle = 'rgba(255, 252, 244, 0.62)';
     ctx.lineWidth = 1.8 * s;
     ctx.beginPath();

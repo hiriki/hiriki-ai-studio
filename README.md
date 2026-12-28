@@ -6,7 +6,7 @@ Personal AI-crafted interactive web studio & creative experiments.
 
 ### 1. `mixology-studio/` — 调酒空间 (Nocturne Counter)
 
-沉浸式深夜吧台鸡尾酒调制交互网页（7 款 IBA 经典配方）：
+沉浸式深夜吧台鸡尾酒调制交互网页（完整收录 2024 IBA 官方 102 款经典配方 + 1 款圣诞限定）：
 
 - **直接体验**：双击打开 [`mixology-studio/index.html`](./mixology-studio/index.html)（零依赖单文件 HTML，离线可用，桌面与手机均已适配）。
 - **源码结构**：

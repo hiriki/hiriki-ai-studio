@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  const { BAR_TOOLS, COCKTAILS, loadFavorites, saveFavorites, loadJournal, saveJournal } = global.MixData;
+  const { BAR_TOOLS, CATEGORIES, COCKTAILS, loadFavorites, saveFavorites, loadJournal, saveJournal } = global.MixData;
   const { FluidSim, clamp, lerp } = global.MixFluid;
   const { drawBarEnvironment, drawBarToolsRack } = global.MixBarware;
   const { PourController, MuddleController } = global.MixVessels;
@@ -14,6 +14,8 @@
   const state = {
     view: 'menu', // 'menu' | 'journal' | 'bar'
     menuFilter: 'all', // 'all' | 'fav'
+    categoryFilter: 'all', // 'all' | 'unforgettables' | 'contemporary' | 'newEra' | 'seasonal'
+    searchQuery: '',
     carouselIdx: 0,
     carouselList: [],
     favorites: loadFavorites(),
@@ -106,11 +108,11 @@
 
     if (viewName === 'menu') {
       stopStageLoop();
-      sound.stopPour();
+      sound.stopAllContinuous();
       renderMenuCards(!filter);
     } else if (viewName === 'journal') {
       stopStageLoop();
-      sound.stopPour();
+      sound.stopAllContinuous();
       global.MixMenuCards.unmount();
       renderJournal();
     } else if (viewName === 'bar') {
@@ -125,31 +127,97 @@
   let carouselBound = false;
   let suppressCardClick = false;
 
+  const CATEGORY_SHORT_LABELS = {
+    unforgettables: 'IBA 难忘经典',
+    contemporary: 'IBA 当代经典',
+    newEra: 'IBA 新纪元',
+  };
+
+  function getFilteredCocktails() {
+    let list =
+      state.menuFilter === 'fav'
+        ? COCKTAILS.filter((c) => state.favorites.includes(c.id))
+        : COCKTAILS;
+
+    if (state.menuFilter !== 'fav' && state.categoryFilter !== 'all') {
+      list = list.filter((c) => c.category === state.categoryFilter);
+      // Inside a dedicated IBA category, sort A–Z by official English name!
+      if (state.categoryFilter !== 'seasonal') {
+        list = list.slice().sort((a, b) => a.nameEn.localeCompare(b.nameEn));
+      }
+    }
+
+    const q = (state.searchQuery || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (c) =>
+          c.nameZh.toLowerCase().includes(q) ||
+          c.nameEn.toLowerCase().includes(q) ||
+          c.baseSpirit.toLowerCase().includes(q) ||
+          c.technique.toLowerCase().includes(q) ||
+          c.flavors.some((f) => f.toLowerCase().includes(q)) ||
+          c.specs.some((s) => s.name.toLowerCase().includes(q))
+      );
+    }
+    return list;
+  }
+
+  function renderCategoryPills() {
+    const wrap = $('#category-pills');
+    const toolbar = $('#menu-toolbar');
+    if (!wrap) return;
+    if (toolbar) {
+      toolbar.classList.toggle('is-hidden', state.menuFilter === 'fav');
+    }
+    wrap.innerHTML = CATEGORIES.map((cat) => {
+      const count = cat.id === 'all' ? COCKTAILS.length : COCKTAILS.filter((c) => c.category === cat.id).length;
+      const active = state.categoryFilter === cat.id;
+      return `<button type="button" class="cat-pill ${active ? 'is-active' : ''}" data-cat-id="${cat.id}">${cat.name} <span class="tab-count">${count}</span></button>`;
+    }).join('');
+
+    wrap.querySelectorAll('.cat-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.categoryFilter = btn.dataset.catId;
+        renderCategoryPills();
+        renderMenuCards(false);
+      });
+    });
+  }
+
   function renderMenuCards(preserveIndex = false) {
     const track = $('#cocktail-carousel');
     const controls = $('#carousel-controls');
     const prevBtn = $('#carousel-prev');
     const nextBtn = $('#carousel-next');
-    const list =
-      state.menuFilter === 'fav'
-        ? COCKTAILS.filter((c) => state.favorites.includes(c.id))
-        : COCKTAILS;
+    renderCategoryPills();
+    const list = getFilteredCocktails();
 
     state.carouselList = list;
 
     if (list.length === 0) {
       track.classList.add('is-empty');
+      const isSearch = !!(state.searchQuery || '').trim();
       track.innerHTML = `
         <div class="empty-state">
-          <p>还没有收藏的鸡尾酒。点亮卡片右上角红心，打造你的深夜私人酒单。</p>
-          <button class="btn-secondary" type="button" id="btn-show-all">浏览全部 7 款经典</button>
+          <p>${isSearch ? `没有找到与「${escapeHtml(state.searchQuery)}」匹配的鸡尾酒。` : '还没有收藏的鸡尾酒。点亮卡片右上角红心，打造你的深夜私人酒单。'}</p>
+          <button class="btn-secondary" type="button" id="btn-show-all">${isSearch ? '清空搜索查看全部' : `浏览全部 ${COCKTAILS.length} 款酒单`}</button>
         </div>
       `;
       controls.classList.add('is-hidden');
       prevBtn.classList.add('is-hidden');
       nextBtn.classList.add('is-hidden');
       const showAllBtn = $('#btn-show-all');
-      if (showAllBtn) showAllBtn.addEventListener('click', () => switchView('menu', 'all'));
+      if (showAllBtn) {
+        showAllBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          state.categoryFilter = 'all';
+          const inp = $('#menu-search-input');
+          if (inp) inp.value = '';
+          const clr = $('#menu-search-clear');
+          if (clr) clr.classList.add('is-hidden');
+          switchView('menu', 'all');
+        });
+      }
       global.MixMenuCards.unmount();
       return;
     }
@@ -170,6 +238,11 @@
       .map((c, idx) => {
         const isFav = state.favorites.includes(c.id);
         const isActive = idx === state.carouselIdx;
+        const catTag = c.seasonal
+          ? `<span class="seasonal-badge">${c.seasonal}</span>`
+          : CATEGORY_SHORT_LABELS[c.category]
+          ? `<span class="iba-cat-badge">${CATEGORY_SHORT_LABELS[c.category]}</span>`
+          : '';
         return `
           <article class="cocktail-card ${c.seasonal ? 'is-seasonal' : ''} ${isActive ? 'is-active-slide' : ''}" data-drink-id="${c.id}" data-slide-idx="${idx}" tabindex="0" role="button" aria-label="开始调制 ${c.nameZh}">
             <div class="card-visual">
@@ -177,7 +250,7 @@
               <div class="card-top-badges">
                 <div class="badge-group">
                   <span class="technique-badge">${c.technique}</span>
-                  ${c.seasonal ? `<span class="seasonal-badge">${c.seasonal}</span>` : ''}
+                  ${catTag}
                 </div>
                 <button class="fav-btn ${isFav ? 'is-fav' : ''}" type="button" data-fav-id="${c.id}" aria-label="${isFav ? '取消收藏' : '收藏'} ${c.nameZh}" title="${isFav ? '取消收藏' : '收藏'}">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -205,21 +278,6 @@
         `;
       })
       .join('');
-
-    // Render pagination dots
-    const dotsWrap = $('#carousel-dots');
-    dotsWrap.innerHTML = list
-      .map(
-        (c, idx) =>
-          `<button type="button" class="carousel-dot ${idx === state.carouselIdx ? 'is-active' : ''}" data-dot-idx="${idx}" role="tab" aria-selected="${idx === state.carouselIdx}" aria-label="切换到 ${c.nameZh}"></button>`
-      )
-      .join('');
-
-    dotsWrap.querySelectorAll('.carousel-dot').forEach((dot) => {
-      dot.addEventListener('click', () => {
-        scrollToSlide(Number(dot.dataset.dotIdx), true);
-      });
-    });
 
     // Wire card events (active card opens bar; flanking card centers smoothly, direct CTA opens immediately)
     track.querySelectorAll('.cocktail-card').forEach((card) => {
@@ -254,9 +312,8 @@
     });
 
     updateCarouselIndicators();
-    global.MixMenuCards.mount(list);
+    global.MixMenuCards.mount(list, state.carouselIdx);
 
-    // Position track cleanly onto current active slide after layout
     requestAnimationFrame(() => {
       scrollToSlide(state.carouselIdx, false);
     });
@@ -320,19 +377,40 @@
     const len = state.carouselList.length;
     if (!track || !len) return;
 
+    global.MixMenuCards.setActiveIndex(state.carouselIdx);
+
     track.querySelectorAll('.cocktail-card').forEach((card, idx) => {
       card.classList.toggle('is-active-slide', idx === state.carouselIdx);
     });
-    document.querySelectorAll('#carousel-dots .carousel-dot').forEach((dot, idx) => {
-      const active = idx === state.carouselIdx;
-      dot.classList.toggle('is-active', active);
-      dot.setAttribute('aria-selected', String(active));
+
+    // Smart windowed pagination dots (show all if <= 10, else sleek 9-dot sliding window!)
+    const dotsWrap = $('#carousel-dots');
+    const maxDots = 9;
+    let start = 0;
+    let end = len - 1;
+    if (len > maxDots) {
+      const half = Math.floor(maxDots / 2);
+      start = clamp(state.carouselIdx - half, 0, len - maxDots);
+      end = start + maxDots - 1;
+    }
+
+    let html = '';
+    for (let i = start; i <= end; i++) {
+      const c = state.carouselList[i];
+      const active = i === state.carouselIdx;
+      const isEdge = len > maxDots && ((i === start && start > 0) || (i === end && end < len - 1));
+      html += `<button type="button" class="carousel-dot ${active ? 'is-active' : ''} ${isEdge ? 'is-edge' : ''}" data-dot-idx="${i}" role="tab" aria-selected="${active}" aria-label="切换到 ${c.nameZh}"></button>`;
+    }
+    dotsWrap.innerHTML = html;
+    dotsWrap.querySelectorAll('.carousel-dot').forEach((dot) => {
+      dot.addEventListener('click', () => scrollToSlide(Number(dot.dataset.dotIdx), true));
     });
 
     const counter = $('#carousel-counter');
     const currentDrink = state.carouselList[state.carouselIdx];
     if (counter && currentDrink) {
-      counter.textContent = `${String(state.carouselIdx + 1).padStart(2, '0')} / ${String(len).padStart(2, '0')} · ${currentDrink.nameZh}`;
+      const pad = len >= 100 ? 3 : 2;
+      counter.textContent = `${String(state.carouselIdx + 1).padStart(pad, '0')} / ${String(len).padStart(pad, '0')} · ${currentDrink.nameZh}`;
     }
   }
 
@@ -532,6 +610,7 @@
     state.autoDemo = false;
     state.autoDemoDelay = 0;
     state.rating = 5;
+    sound.stopAllContinuous();
 
     state.fluid.reset();
     state.fluid.setPreblendedColor(drink.finalColor, drink.finalAlpha);
@@ -695,6 +774,7 @@
     state.activeVesselType = drink.glassType;
     state.activeHasSaltRim = !!drink.hasSaltRim;
     state.glassSlideT = 0; // glides smoothly from left onto center stage!
+    sound.playGlassSlide();
     state.fluid.reset();
     state.fluid.setPreblendedColor(drink.finalColor, drink.finalAlpha);
     state.fluid.mixProgress = 1;
@@ -730,6 +810,7 @@
       state.iceWaitTimer = step.iceStyle === 'crushed' ? 1.15 : 1.05;
     } else if (step.type === 'mint') {
       state.fluid.spawnMintLeaves();
+      sound.playMintDrop();
       state.mintWaitTimer = 1.25;
     } else if (step.type === 'sugarCube') {
       state.fluid.spawnSugarCube();
@@ -758,7 +839,7 @@
       state.stepPhase = 'finished';
       state.autoDemo = false;
       updateAutoDemoButton();
-      sound.playFinishChime();
+      sound.playFinishChime(state.activeVesselType);
     } else if (state.autoDemo) {
       state.autoDemoDelay = 0.42;
     }
@@ -917,18 +998,18 @@
           advanceToNextStep();
         }
       } else if (step.type === 'garnish') {
-        state.garnishCtrl.update(dt, state.fluid, sound);
+        state.garnishCtrl.update(dt, state.fluid, sound, state.activeVesselType);
         if (state.garnishCtrl.isDone()) {
           advanceToNextStep();
         }
       }
     } else {
       // Keep garnish mist/ambient updating
-      state.garnishCtrl.update(dt, state.fluid, sound);
+      state.garnishCtrl.update(dt, state.fluid, sound, state.activeVesselType);
     }
 
     // Always step fluid wave heightfield physics every frame!
-    state.fluid.step(dt, sound);
+    state.fluid.step(dt, sound, state.activeVesselType);
   }
 
   // Determine which of the 6 tools are currently resting on the bar rack vs picked up in-hand!
@@ -1197,6 +1278,26 @@
     $('#btn-finish-menu').addEventListener('click', () => {
       switchView('menu', 'all');
     });
+
+    // Search input wiring
+    const searchInput = $('#menu-search-input');
+    const searchClear = $('#menu-search-clear');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        state.searchQuery = searchInput.value;
+        if (searchClear) searchClear.classList.toggle('is-hidden', !state.searchQuery);
+        renderMenuCards(false);
+      });
+    }
+    if (searchClear) {
+      searchClear.addEventListener('click', () => {
+        state.searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        searchClear.classList.add('is-hidden');
+        renderMenuCards(false);
+        if (searchInput) searchInput.focus();
+      });
+    }
 
     setupCarouselInteractions();
     setupStageGestures();

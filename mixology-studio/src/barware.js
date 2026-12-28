@@ -192,61 +192,79 @@
     ctx.restore();
   }
 
-  // 2. Brass Double Jigger
+  // 2. Brass Double Jigger (Japanese slender double-cone silhouette, crisp eye-level rolled rim)
   function drawRackJigger(ctx, x, y, scale) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    // Soft contact shadow on walnut counter
+    ctx.fillStyle = 'rgba(0,0,0,0.46)';
     ctx.beginPath();
-    ctx.ellipse(1, 3, 15, 4.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(1, 3.5, 14.5, 4.0, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Bottom 30ml cone
     ctx.beginPath();
-    ctx.moveTo(-12.5, 2);
-    ctx.lineTo(-4.8, -28);
-    ctx.lineTo(4.8, -28);
-    ctx.lineTo(12.5, 2);
+    ctx.moveTo(-12.2, 1.0);
+    ctx.lineTo(-4.6, -28);
+    ctx.lineTo(4.6, -28);
+    ctx.lineTo(12.2, 1.0);
     ctx.closePath();
+    ctx.fillStyle = makeBrassGrad(ctx, -12.5, 0, 12.5, 0);
+    ctx.fill();
+
+    // Bottom rolled brass rim bead (single unified metallic lip resting cleanly on counter)
     ctx.fillStyle = makeBrassGrad(ctx, -13, 0, 13, 0);
+    ctx.beginPath();
+    ctx.roundRect(-12.8, -0.4, 25.6, 2.8, 1.4);
     ctx.fill();
 
-    // Top 60ml cone
+    // Top 60ml slender cone
     ctx.beginPath();
-    ctx.moveTo(-4.8, -28);
-    ctx.lineTo(-15, -72);
-    ctx.lineTo(15, -72);
-    ctx.lineTo(4.8, -28);
+    ctx.moveTo(-4.6, -28);
+    ctx.lineTo(-15.0, -70);
+    ctx.lineTo(15.0, -70);
+    ctx.lineTo(4.6, -28);
     ctx.closePath();
-    ctx.fillStyle = makeBrassGrad(ctx, -15, 0, 15, 0);
+    ctx.fillStyle = makeBrassGrad(ctx, -15.2, 0, 15.2, 0);
     ctx.fill();
 
-    // Rolled lip rim at top + dark interior ellipse
-    ctx.fillStyle = '#33200f';
+    // Top rolled brass rim lip (eye-level side silhouette: ONE clean solid rolled rim, zero detached back arc!)
+    ctx.fillStyle = makeBrassGrad(ctx, -16, -71, 16, -71);
     ctx.beginPath();
-    ctx.ellipse(0, -72, 14.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.roundRect(-15.8, -72.0, 31.6, 3.0, 1.5);
     ctx.fill();
-    ctx.strokeStyle = '#f5dcaf';
-    ctx.lineWidth = 1.6;
+    // Subtle overhead warm sheen along top rim highlight
+    ctx.strokeStyle = 'rgba(255, 248, 228, 0.52)';
+    ctx.lineWidth = 0.85;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-11.5, -71.2);
+    ctx.lineTo(-1.0, -71.2);
     ctx.stroke();
 
-    // Center waist ring
-    ctx.fillStyle = '#f6dfb3';
+    // Center beaded waist collar (classic Japanese jigger double ring)
+    ctx.fillStyle = makeBrassGrad(ctx, -6.5, -28, 6.5, -28);
     ctx.beginPath();
-    ctx.roundRect(-6.5, -30.5, 13, 4.5, 2);
+    ctx.roundRect(-6.2, -30.5, 12.4, 4.4, 2);
     ctx.fill();
-
-    // Bright specular streak
-    ctx.strokeStyle = 'rgba(255, 248, 228, 0.55)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 245, 222, 0.48)';
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
-    ctx.moveTo(-8.5, -67);
-    ctx.lineTo(-2.5, -31);
-    ctx.moveTo(-2.5, -24);
-    ctx.lineTo(-7.2, -2);
+    ctx.moveTo(-5.6, -28.4);
+    ctx.lineTo(5.6, -28.4);
+    ctx.stroke();
+
+    // Sleek vertical specular highlight down both cones
+    ctx.strokeStyle = 'rgba(255, 248, 228, 0.48)';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-8.4, -67.5);
+    ctx.lineTo(-2.4, -31.5);
+    ctx.moveTo(-2.4, -24.5);
+    ctx.lineTo(-7.0, -1.4);
     ctx.stroke();
 
     ctx.restore();

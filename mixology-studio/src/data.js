@@ -17,10 +17,20 @@
     { id: 'shaker', name: '摇酒壶', en: 'Shaker' },
   ];
 
-  // Exact IBA specifications for all 7 cocktails
-  const COCKTAILS = [
+  // Official IBA category definitions + seasonal
+  const CATEGORIES = [
+    { id: 'all', name: '全部酒单', en: 'All' },
+    { id: 'unforgettables', name: '难忘经典', en: 'The Unforgettables' },
+    { id: 'contemporary', name: '当代经典', en: 'Contemporary Classics' },
+    { id: 'newEra', name: '新纪元', en: 'New Era Drinks' },
+    { id: 'seasonal', name: '圣诞限定', en: 'Seasonal' },
+  ];
+
+  // Bespoke hand-tuned flagship cocktails (6 IBA + 1 Seasonal)
+  const FLAGSHIP_COCKTAILS = [
     {
       id: 'negroni',
+      category: 'unforgettables',
       nameZh: '尼格罗尼',
       nameEn: 'Negroni',
       baseSpirit: '金酒',
@@ -118,6 +128,7 @@
     },
     {
       id: 'mojito',
+      category: 'contemporary',
       nameZh: '莫吉托',
       nameEn: 'Mojito',
       baseSpirit: '白朗姆',
@@ -242,6 +253,7 @@
     },
     {
       id: 'margarita',
+      category: 'contemporary',
       nameZh: '玛格丽特',
       nameEn: 'Margarita',
       baseSpirit: '龙舌兰',
@@ -349,6 +361,7 @@
     },
     {
       id: 'old-fashioned',
+      category: 'unforgettables',
       nameZh: '古典',
       nameEn: 'Old Fashioned',
       baseSpirit: '波本威士忌',
@@ -446,6 +459,7 @@
     },
     {
       id: 'whiskey-sour',
+      category: 'unforgettables',
       nameZh: '威士忌酸',
       nameEn: 'Whiskey Sour',
       baseSpirit: '波本威士忌',
@@ -570,6 +584,7 @@
     },
     {
       id: 'dry-martini',
+      category: 'unforgettables',
       nameZh: '干马天尼',
       nameEn: 'Dry Martini',
       baseSpirit: '金酒',
@@ -660,6 +675,7 @@
     },
     {
       id: 'christmas-negroni',
+      category: 'seasonal',
       nameZh: '圣诞尼格罗尼',
       nameEn: 'Christmas Negroni',
       baseSpirit: '金酒',
@@ -772,6 +788,10 @@
     },
   ];
 
+  // Merge flagship cocktails + remaining 96 official 2024 IBA cocktails (= 102 IBA + 1 Seasonal = 103 total!)
+  const extraIba = global.MixIbaCatalog ? global.MixIbaCatalog.compileAll() : [];
+  const COCKTAILS = FLAGSHIP_COCKTAILS.concat(extraIba);
+
   function loadFavorites() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.favorites);
@@ -806,6 +826,7 @@
 
   global.MixData = {
     BAR_TOOLS,
+    CATEGORIES,
     COCKTAILS,
     loadFavorites,
     saveFavorites,

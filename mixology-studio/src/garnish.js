@@ -16,6 +16,7 @@
       this.elapsed = 0;
       this.duration = 2.05;
       this.rippleFired = false;
+      this.mistSoundFired = false;
       this.mistParticles = [];
     }
 
@@ -40,7 +41,7 @@
       return this.phase === 'settled';
     }
 
-    update(dt, fluidSim, soundEngine) {
+    update(dt, fluidSim, soundEngine, glassType = 'rocks') {
       // Update citrus mist puffs even after settle
       for (let i = this.mistParticles.length - 1; i >= 0; i--) {
         const m = this.mistParticles[i];
@@ -60,7 +61,13 @@
         this.garnishType === 'orangePeel' ||
         this.garnishType === 'orangeSpiral' ||
         this.garnishType === 'orangeCherry' ||
-        this.garnishType === 'lemonBitters';
+        this.garnishType === 'lemonBitters' ||
+        this.garnishType === 'lemonTwist';
+
+      if (isCitrusPeel && !this.mistSoundFired && t >= 0.25) {
+        this.mistSoundFired = true;
+        if (soundEngine && soundEngine.playCitrusMist) soundEngine.playCitrusMist();
+      }
 
       if (isCitrusPeel && t > 0.24 && t < 0.42 && Math.random() < 0.65) {
         this.mistParticles.push({
@@ -74,7 +81,7 @@
         });
       }
 
-      // Contact moment (t = 0.58): garnish touches rim / ice / liquid -> trigger contact ripple!
+      // Contact moment (t = 0.58): garnish touches rim / ice / liquid -> trigger contact ripple & realistic sound!
       if (!this.rippleFired && t >= 0.58) {
         this.rippleFired = true;
         const impactX =
@@ -86,7 +93,9 @@
             ? 0.48
             : 0.72;
         fluidSim.applyRipple(impactX, this.garnishType === 'olivePick' ? 46 : 34, null, false);
-        if (soundEngine) soundEngine.playDrip(1.25);
+        if (soundEngine && soundEngine.playGarnishPlace) {
+          soundEngine.playGarnishPlace(this.garnishType, glassType);
+        }
       }
 
       if (t >= 1) {
@@ -175,17 +184,47 @@
         case 'mintSprig':
           this._drawMintSprigBack(ctx);
           break;
+        case 'basilSprig':
+          this._drawBasilSprigBack(ctx);
+          break;
         case 'limeWheel':
           this._drawLimeWheelBack(ctx);
           break;
+        case 'orangeSlice':
+          this._drawOrangeSliceBack(ctx);
+          break;
         case 'orangeCherry':
           this._drawOrangeCherryBack(ctx, glassGeom, fluidSim, anchor);
+          break;
+        case 'cherryPick':
+          this._drawCherryPickBack(ctx, glassGeom, fluidSim, anchor);
           break;
         case 'olivePick':
           this._drawOlivePickBack(ctx, glassGeom, fluidSim, anchor);
           break;
         case 'lemonBitters':
           this._drawLemonBittersBack(ctx, glassGeom, fluidSim, anchor);
+          break;
+        case 'lemonTwist':
+          this._drawLemonTwistBack(ctx);
+          break;
+        case 'coffeeBeans':
+          this._drawCoffeeBeansBack(ctx, glassGeom, fluidSim, anchor);
+          break;
+        case 'pineappleCherry':
+          this._drawPineappleCherryBack(ctx);
+          break;
+        case 'celeryStalk':
+          this._drawCeleryStalkBack(ctx);
+          break;
+        case 'nutmegDust':
+          this._drawNutmegDustBack(ctx, glassGeom, fluidSim, anchor);
+          break;
+        case 'chiliSlice':
+          this._drawChiliSliceBack(ctx, glassGeom, fluidSim, anchor);
+          break;
+        case 'passionHalf':
+          this._drawPassionHalfBack(ctx, glassGeom, fluidSim, anchor);
           break;
       }
 
@@ -227,17 +266,38 @@
         case 'mintSprig':
           this._drawMintSprigFront(ctx);
           break;
+        case 'basilSprig':
+          this._drawBasilSprigFront(ctx);
+          break;
         case 'limeWheel':
           this._drawLimeWheelFront(ctx);
           break;
+        case 'orangeSlice':
+          this._drawOrangeSliceFront(ctx);
+          break;
         case 'orangeCherry':
           this._drawOrangeCherryFront(ctx);
+          break;
+        case 'cherryPick':
+          this._drawCherryPickFront(ctx);
           break;
         case 'olivePick':
           this._drawOlivePickFront(ctx);
           break;
         case 'lemonBitters':
+        case 'lemonTwist':
           this._drawLemonBittersFront(ctx);
+          break;
+        case 'pineappleCherry':
+          this._drawPineappleCherryFront(ctx);
+          break;
+        case 'celeryStalk':
+          this._drawCeleryStalkFront(ctx);
+          break;
+        case 'coffeeBeans':
+        case 'nutmegDust':
+        case 'chiliSlice':
+        case 'passionHalf':
           break;
       }
 
@@ -262,15 +322,27 @@
         case 'orangeSpiral':
           return { x: rightRimX - 4, y: rimY + 4, gripOffX: 5, gripOffY: -12 };
         case 'mintSprig':
+        case 'basilSprig':
           return { x: glassGeom.cx + glassGeom.topHalfW * 0.44, y: rimY + 5, gripOffX: 2, gripOffY: -22 };
         case 'limeWheel':
+        case 'orangeSlice':
+        case 'pineappleCherry':
           return { x: rightRimX + 1, y: rimY + 2, gripOffX: 8, gripOffY: -16 };
         case 'orangeCherry':
           return { x: rightRimX - 3, y: rimY + 4, gripOffX: -18, gripOffY: -4 };
         case 'olivePick':
+        case 'cherryPick':
           return { x: rightRimX - 4, y: rimY + 2, gripOffX: 10, gripOffY: -14, surfY };
         case 'lemonBitters':
+        case 'lemonTwist':
           return { x: rightRimX - 4, y: rimY + 4, gripOffX: 4, gripOffY: -8, surfY };
+        case 'celeryStalk':
+          return { x: glassGeom.cx + glassGeom.topHalfW * 0.32, y: rimY + 4, gripOffX: 8, gripOffY: -32 };
+        case 'coffeeBeans':
+        case 'nutmegDust':
+        case 'chiliSlice':
+        case 'passionHalf':
+          return { x: glassGeom.cx, y: surfY - 1, gripOffX: 0, gripOffY: -8, surfY };
         default:
           return { x: rightRimX, y: rimY, gripOffX: 0, gripOffY: -12 };
       }
@@ -800,6 +872,313 @@
       ctx.beginPath();
       ctx.ellipse(5, 7, 1.9, 5.5, -0.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- 8. PURE LEMON TWIST (no bitters dots) ----------
+    _drawLemonTwistBack(ctx) {
+      ctx.save();
+      ctx.fillStyle = '#f2e8b8';
+      ctx.beginPath();
+      ctx.moveTo(2, -1);
+      ctx.bezierCurveTo(-12, -2, -22, 10, -26, 26);
+      ctx.quadraticCurveTo(-18, 29, -12, 22);
+      ctx.bezierCurveTo(-9, 12, -5, 5, 2, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- 9. CHERRY ON BRASS COCKTAIL PICK (Manhattan, Aviation, etc.) ----------
+    _drawCherryPickBack(ctx, glassGeom, fluidSim, anchor) {
+      const surfRelY = (anchor.surfY || glassGeom.rimY + 34) - anchor.y;
+      ctx.save();
+      ctx.strokeStyle = makeBrassGrad(ctx, -56, 52, 0, 0);
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-54, 48);
+      ctx.stroke();
+
+      // Glossy dark maraschino cherry perched on skewer
+      const cx = -34;
+      const cy = 30;
+      const cGrad = ctx.createRadialGradient(cx - 3, cy - 3, 1.5, cx, cy, 10);
+      cGrad.addColorStop(0, '#c2262c');
+      cGrad.addColorStop(0.55, '#6e0c12');
+      cGrad.addColorStop(1, '#320407');
+      ctx.fillStyle = cGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 232, 224, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 3.2, cy - 3.2, 2.8, 1.5, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (surfRelY < cy + 8) {
+        const px = lerp(0, -54, clamp(surfRelY / 48, 0.1, 0.92));
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(px, surfRelY + 0.5, 9, 2.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    _drawCherryPickFront(ctx) {
+      this._drawOlivePickFront(ctx);
+    }
+
+    // ---------- 10. ROASTED COFFEE BEANS TRIAD (Espresso Martini) ----------
+    _drawCoffeeBeansBack(ctx) {
+      ctx.save();
+      const beans = [
+        { x: -7, y: 0.5, a: -0.45 },
+        { x: 0, y: -1.8, a: 0.12 },
+        { x: 7, y: 0.8, a: 0.52 },
+      ];
+      for (const b of beans) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.a);
+        ctx.fillStyle = 'rgba(28, 12, 6, 0.4)';
+        ctx.beginPath();
+        ctx.ellipse(0.5, 1.6, 5.2, 3.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const g = ctx.createRadialGradient(-1.5, -1, 0.5, 0, 0, 5.5);
+        g.addColorStop(0, '#5a321a');
+        g.addColorStop(1, '#261108');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.8, 2.9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(18, 7, 3, 0.78)';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-3.6, 0);
+        ctx.quadraticCurveTo(0, 0.8, 3.6, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // ---------- 11. PINEAPPLE WEDGE + CHERRY (Tiki / Tropical IBA) ----------
+    _drawPineappleCherryBack(ctx) {
+      ctx.save();
+      ctx.rotate(0.28);
+      ctx.beginPath();
+      ctx.rect(-34, -34, 34, 68);
+      ctx.clip();
+      this._drawPineappleShape(ctx);
+      ctx.restore();
+    }
+
+    _drawPineappleCherryFront(ctx) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(8, 3, 1, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(5, 10, 10, 15, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.rotate(0.28);
+      ctx.beginPath();
+      ctx.rect(-2, -34, 36, 68);
+      ctx.clip();
+      this._drawPineappleShape(ctx);
+      ctx.restore();
+
+      // Glossy ruby cherry tucked at base of wedge
+      ctx.save();
+      const g = ctx.createRadialGradient(-3, -12, 1, -1, -10, 7.5);
+      g.addColorStop(0, '#c8242a');
+      g.addColorStop(1, '#580a10');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(-1, -10, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,235,230,0.7)';
+      ctx.beginPath();
+      ctx.arc(-3, -12, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    _drawPineappleShape(ctx) {
+      const grad = ctx.createLinearGradient(-16, -24, 18, 22);
+      grad.addColorStop(0, '#ffe668');
+      grad.addColorStop(0.7, '#e8b624');
+      grad.addColorStop(1, '#9c6816');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-18, -22);
+      ctx.lineTo(22, -4);
+      ctx.quadraticCurveTo(18, 16, 4, 22);
+      ctx.lineTo(-18, -22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 248, 200, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // ---------- 12. ORANGE HALF-WHEEL SLICE (Spritz, Americano, Garibaldi, Tequila Sunrise) ----------
+    _drawOrangeSliceBack(ctx) {
+      ctx.save();
+      ctx.rotate(0.32);
+      ctx.beginPath();
+      ctx.rect(-34, -34, 34, 68);
+      ctx.clip();
+      this._drawFullOrangeSlice(ctx, 23, 0.9);
+      ctx.restore();
+    }
+
+    _drawOrangeSliceFront(ctx) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(8, 3, 1, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(5, 10, 10, 14, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.rotate(0.32);
+      ctx.beginPath();
+      ctx.rect(-2, -34, 36, 68);
+      ctx.clip();
+      this._drawFullOrangeSlice(ctx, 23, 1.0);
+      ctx.restore();
+    }
+
+    _drawFullOrangeSlice(ctx, R, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#d85e0c';
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8ead2';
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 0.87, 0, Math.PI * 2);
+      ctx.fill();
+      const pGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, R * 0.8);
+      pGrad.addColorStop(0, '#ffbf48');
+      pGrad.addColorStop(1, '#ea7216');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 244, 220, 0.72)';
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ---------- 13. CELERY STALK (Bloody Mary) ----------
+    _drawCeleryStalkBack(ctx) {
+      ctx.save();
+      ctx.rotate(0.24);
+      const grad = ctx.createLinearGradient(-4, 0, 5, 0);
+      grad.addColorStop(0, '#5a8e36');
+      grad.addColorStop(0.5, '#96c660');
+      grad.addColorStop(1, '#4c7b2c');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -2, 9, 76, 3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    _drawCeleryStalkFront(ctx) {
+      ctx.save();
+      ctx.rotate(0.24);
+      const grad = ctx.createLinearGradient(-4, -46, 5, 4);
+      grad.addColorStop(0, '#72ad44');
+      grad.addColorStop(0.5, '#a8d672');
+      grad.addColorStop(1, '#588c34');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -42, 9, 46, 3);
+      ctx.fill();
+      this._drawMintLeaf(ctx, -2, -38, -0.7, 11, '#3d7426', '#6eb446');
+      this._drawMintLeaf(ctx, 2, -40, 0.65, 12, '#3d7426', '#76be4c');
+      ctx.restore();
+    }
+
+    // ---------- 14. NUTMEG SPICE DUSTING (Alexander, Porto Flip) ----------
+    _drawNutmegDustBack(ctx) {
+      ctx.save();
+      const specks = [
+        [-12, -1, 1.3], [-6, 1.5, 1.1], [-2, -2, 1.4], [4, 0.5, 1.2],
+        [10, -1.5, 1.3], [-9, 2.2, 0.9], [1, 2.0, 1.0], [7, 1.8, 1.1],
+        [-4, -0.3, 1.2], [13, 0.4, 0.9], [-14, 0.8, 1.0],
+      ];
+      for (const [x, y, r] of specks) {
+        ctx.fillStyle = 'rgba(116, 62, 24, 0.78)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ---------- 15. FRESH BASIL SPRIG (Gin Basil Smash) ----------
+    _drawBasilSprigBack(ctx) {
+      this._drawMintSprigBack(ctx);
+    }
+
+    _drawBasilSprigFront(ctx) {
+      ctx.save();
+      ctx.strokeStyle = '#327234';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.quadraticCurveTo(3, -12, 4, -22);
+      ctx.stroke();
+      this._drawMintLeaf(ctx, -1, -5, -0.85, 17, '#225e28', '#4ba448');
+      this._drawMintLeaf(ctx, 5, -7, 0.85, 17, '#1f5624', '#469c44');
+      this._drawMintLeaf(ctx, 3, -18, 0.05, 15, '#2b6e30', '#5eb656');
+      ctx.restore();
+    }
+
+    // ---------- 16. RED CHILI SLICE (Spicy Fifty) ----------
+    _drawChiliSliceBack(ctx) {
+      ctx.save();
+      ctx.fillStyle = '#c8241e';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 13, 4.8, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8e6b8';
+      ctx.beginPath();
+      ctx.arc(-4, 0, 1.3, 0, Math.PI * 2);
+      ctx.arc(1, 0.5, 1.2, 0, Math.PI * 2);
+      ctx.arc(5, -0.4, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- 17. PASSIONFRUIT HALF (Porn Star Martini) ----------
+    _drawPassionHalfBack(ctx) {
+      ctx.save();
+      ctx.fillStyle = '#621d3e';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 17, 7.5, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f2b828';
+      ctx.beginPath();
+      ctx.ellipse(0, -0.4, 13.5, 5.2, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#281610';
+      for (const [sx, sy] of [[-6, -0.5], [-2, 1.2], [2, -1], [6, 0.6], [0, 0.1]]) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 

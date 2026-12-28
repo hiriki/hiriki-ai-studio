@@ -250,6 +250,126 @@ textarea:focus-visible {
   text-transform: uppercase;
 }
 
+/* Category Pills + Search Toolbar */
+.menu-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.category-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.category-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-pill {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  background: rgba(24, 19, 15, 0.76);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
+  white-space: nowrap;
+}
+
+.cat-pill:active {
+  transform: scale(0.97);
+}
+
+.cat-pill.is-active {
+  color: var(--brass-bright);
+  border-color: var(--border-brass);
+  background: linear-gradient(180deg, rgba(212, 167, 106, 0.22), rgba(154, 108, 52, 0.14));
+}
+
+.cat-pill .tab-count {
+  opacity: 0.72;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 210px;
+  flex: 0 1 260px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--ink-muted);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.search-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 30px 0 32px;
+  border-radius: 999px;
+  background: rgba(20, 16, 13, 0.86);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--border-brass);
+  background: rgba(26, 20, 16, 0.96);
+}
+
+.search-clear {
+  position: absolute;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iba-cat-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  background: rgba(14, 11, 9, 0.66);
+  border: 1px solid rgba(218, 179, 124, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+.carousel-dot.is-edge {
+  transform: scale(0.72);
+  opacity: 0.55;
+}
+
 .carousel-stage {
   position: relative;
   width: 100%;
@@ -1230,6 +1350,16 @@ textarea:focus-visible {
   .menu-view,
   .journal-view {
     padding: 4px 12px 36px;
+  }
+
+  .menu-toolbar {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .search-box {
+    width: 100%;
+    flex: 1 1 100%;
   }
 
   .cocktail-carousel {

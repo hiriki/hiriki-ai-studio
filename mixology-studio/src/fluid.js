@@ -292,7 +292,7 @@
       });
     }
 
-    // Spawn falling ice cubes into the glass
+    // Spawn falling ice cubes into the glass (physically stacked bottom-up, never floating in mid-air!)
     addIce(style, instant = false) {
       this.ice = [];
       if (style === 'king') {
@@ -301,21 +301,23 @@
           orbitAngle: 0.4,
           orbitRadius: 0.06,
           normX: 0.5,
-          yNorm: 0.46,
+          stackRow: 0,
+          submergeDepth: 0.35,
           dropOffset: instant ? 0 : -190,
           dropVy: 0,
           landed: instant,
           size: 0.56,
-          angle: 0.05,
-          baseAngle: 0.05,
+          angle: 0.04,
+          baseAngle: 0.04,
           depthZ: 0.1,
           seed: 1.7,
         });
       } else if (style === 'large') {
+        // Bottom 2 cubes rest side-by-side on glass floor; 3rd cube rests snugly right on top of them!
         const configs = [
-          { a: 0.4, r: 0.22, y: 0.55, s: 0.32, ang: -0.14 },
-          { a: 2.5, r: 0.24, y: 0.72, s: 0.3, ang: 0.18 },
-          { a: 4.5, r: 0.18, y: 0.34, s: 0.31, ang: 0.08 },
+          { a: 0.35, r: 0.24, row: 0, sub: 0.55, s: 0.31, ang: -0.09 },
+          { a: 2.85, r: 0.24, row: 0, sub: 0.48, s: 0.3, ang: 0.11 },
+          { a: 1.55, r: 0.12, row: 1, sub: 0.22, s: 0.3, ang: 0.06 },
         ];
         configs.forEach((c, idx) => {
           this.ice.push({
@@ -323,8 +325,9 @@
             orbitAngle: c.a,
             orbitRadius: c.r,
             normX: 0.5 + Math.cos(c.a) * c.r,
-            yNorm: c.y,
-            dropOffset: instant ? 0 : -150 - idx * 65,
+            stackRow: c.row,
+            submergeDepth: c.sub,
+            dropOffset: instant ? 0 : -145 - idx * 62,
             dropVy: 0,
             landed: instant,
             size: c.s,
@@ -335,49 +338,71 @@
           });
         });
       } else if (style === 'crushed') {
-        for (let i = 0; i < 18; i++) {
-          const row = Math.floor(i / 4);
-          const col = i % 4;
-          const a = (i / 18) * Math.PI * 2 + row * 0.7;
-          const r = 0.08 + ((col + 0.5) / 4) * 0.34;
-          this.ice.push({
-            style: 'crushed',
-            orbitAngle: a,
-            orbitRadius: r,
-            normX: clamp(0.18 + (col / 3) * 0.64 + (Math.random() - 0.5) * 0.14, 0.14, 0.86),
-            yNorm: clamp(0.14 + row * 0.165 + (Math.random() - 0.5) * 0.06, 0.12, 0.86),
-            dropOffset: instant ? 0 : -120 - i * 16,
-            dropVy: 0,
-            landed: instant,
-            size: 0.13 + Math.random() * 0.06,
-            angle: (Math.random() - 0.5) * 1.2,
-            baseAngle: (Math.random() - 0.5) * 1.2,
-            depthZ: Math.sin(a),
-            seed: i * 1.9 + 0.4,
-          });
+        // Dense bottom-up mounded crushed-ice bed (66 varied crystalline chips, zero gaps, organic domed crown)
+        const rows = 12;
+        const cols = 6;
+        let idx = 0;
+        for (let row = 0; row < rows; row++) {
+          // Top 2 rows taper gently inward to form a natural domed snow-ice crest
+          const trimCols = row === rows - 1 ? 2 : row === rows - 2 ? 1 : 0;
+          const colStart = trimCols;
+          const colEnd = cols - trimCols;
+          for (let col = colStart; col < colEnd; col++) {
+            const stagger = (row % 2) * 0.065 - 0.032;
+            const baseNx = 0.1 + (col / (cols - 1)) * 0.8 + stagger;
+            const nx = clamp(baseNx + (Math.random() - 0.5) * 0.055, 0.08, 0.92);
+            const a = (idx / 66) * Math.PI * 2 + row * 0.7;
+            const r = Math.abs(nx - 0.5) * 0.9;
+            this.ice.push({
+              style: 'crushed',
+              orbitAngle: a,
+              orbitRadius: r,
+              normX: nx,
+              stackRow: row,
+              totalRows: rows,
+              yJitter: (Math.random() - 0.5) * 0.24,
+              yNorm: (row + 0.5) / rows,
+              submergeDepth: 0.2,
+              dropOffset: instant ? 0 : -90 - idx * 3.8,
+              dropVy: 0,
+              landed: instant,
+              size: 0.165 + Math.random() * 0.055,
+              variant: idx % 4,
+              sparkle: Math.random() < 0.34,
+              angle: (Math.random() - 0.5) * Math.PI * 1.4,
+              baseAngle: (Math.random() - 0.5) * Math.PI * 1.4,
+              depthZ: Math.sin(a),
+              seed: idx * 1.7 + 0.4,
+            });
+            idx++;
+          }
         }
       } else {
-        // standard bar cubes (4-5)
-        const count = 4;
-        for (let i = 0; i < count; i++) {
-          const a = (i / count) * Math.PI * 2 + 0.35;
-          const r = 0.22 + (i % 2) * 0.06;
+        // Standard 4 bar cubes stacked physically: 2 on bottom row, 2 resting directly on top
+        const configs = [
+          { a: 0.3, r: 0.23, row: 0, sub: 0.65, s: 0.26, ang: -0.1 },
+          { a: 2.9, r: 0.23, row: 0, sub: 0.6, s: 0.26, ang: 0.12 },
+          { a: 1.1, r: 0.2, row: 1, sub: 0.24, s: 0.25, ang: 0.15 },
+          { a: 4.3, r: 0.2, row: 1, sub: 0.28, s: 0.25, ang: -0.14 },
+        ];
+        configs.forEach((c, i) => {
           this.ice.push({
             style: 'cubes',
-            orbitAngle: a,
-            orbitRadius: r,
-            normX: 0.5 + Math.cos(a) * r,
-            yNorm: 0.3 + (i / count) * 0.52,
-            dropOffset: instant ? 0 : -140 - i * 48,
+            orbitAngle: c.a,
+            orbitRadius: c.r,
+            normX: 0.5 + Math.cos(c.a) * c.r,
+            stackRow: c.row,
+            submergeDepth: c.sub,
+            dropOffset: instant ? 0 : -135 - i * 46,
             dropVy: 0,
             landed: instant,
-            size: 0.25 + (i % 2) * 0.03,
-            angle: (i % 2 === 0 ? 1 : -1) * (0.14 + i * 0.05),
-            baseAngle: (i % 2 === 0 ? 1 : -1) * (0.14 + i * 0.05),
-            depthZ: Math.sin(a),
+            size: c.s,
+            angle: c.ang,
+            baseAngle: c.ang,
+            depthZ: Math.sin(c.a),
             seed: i * 3.1 + 1.2,
           });
-        }
+        });
       }
     }
 
@@ -432,9 +457,10 @@
       const frac = f - i0;
       const baseWave = lerp(this.h[i0], this.h[i1], frac);
 
-      // Parabolic stirring vortex: depressed center, climbing glass walls
-      const r = normX * 2 - 1; // -1..1
-      const vortex = this.vortexStrength * (-13.5 * (1 - r * r) + 8.5 * (r * r));
+      // Parabolic centrifugal stirring vortex (Canvas +Y = down, -Y = up):
+      // Center dips DOWNWARD (+Y = LOW), both glass walls climb UPWARD (-Y = HIGH)!
+      const r = normX * 2 - 1; // -1 at left wall, 0 at center, +1 at right wall
+      const vortex = this.vortexStrength * (14.5 * Math.pow(Math.max(0, 1 - r * r), 1.25) - 11.0 * r * r);
 
       return baseWave + vortex;
     }
@@ -447,7 +473,7 @@
     }
 
     // Advance simulation by dt (seconds, clamped to prevent background throttling jumps)
-    step(rawDt, soundEngine) {
+    step(rawDt, soundEngine, glassType = 'rocks') {
       const dt = Math.min(rawDt, 0.033);
       this.time += dt;
 
@@ -547,7 +573,9 @@
       }
 
       // 4. Update Ice Cubes (falling + buoyancy + stirring orbital motion!)
-      for (const cube of this.ice) {
+      let crushedClinkBudget = 0;
+      for (let i = 0; i < this.ice.length; i++) {
+        const cube = this.ice[i];
         if (!cube.landed) {
           cube.dropVy += 880 * dt;
           cube.dropOffset += cube.dropVy * dt;
@@ -556,7 +584,14 @@
             cube.landed = true;
             this.applyRipple(cube.normX, cube.style === 'king' ? 145 : cube.style === 'crushed' ? 42 : 95, null, true);
             if (soundEngine) {
-              soundEngine.playIceClink(cube.style === 'crushed' ? 0.35 : 0.9);
+              if (cube.style === 'crushed') {
+                if (i % 5 === 0 && crushedClinkBudget < 1) {
+                  crushedClinkBudget++;
+                  soundEngine.playIceClink(0.75, 'crushed', glassType, this.fill > 0.04);
+                }
+              } else {
+                soundEngine.playIceClink(cube.style === 'king' ? 1.05 : 0.85, cube.style, glassType, this.fill > 0.04);
+              }
             }
           }
         } else {
@@ -564,7 +599,8 @@
           if (Math.abs(this.stirOmega) > 0.05) {
             const orbitFactor = cube.style === 'king' ? 0.42 : cube.style === 'crushed' ? 0.32 : 0.72;
             cube.orbitAngle += this.stirOmega * orbitFactor * dt;
-            cube.normX = clamp(0.5 + Math.cos(cube.orbitAngle) * cube.orbitRadius, 0.16, 0.84);
+            const pad = cube.style === 'crushed' ? 0.09 : 0.16;
+            cube.normX = clamp(0.5 + Math.cos(cube.orbitAngle) * cube.orbitRadius, pad, 1 - pad);
             cube.depthZ = Math.sin(cube.orbitAngle);
             cube.angle =
               cube.baseAngle +
@@ -618,7 +654,7 @@
         if (this.sugarCube.dropOffset >= 0) {
           this.sugarCube.dropOffset = 0;
           this.sugarCube.landed = true;
-          if (soundEngine) soundEngine.playMuddle();
+          if (soundEngine) soundEngine.playIceClink(0.28, 'cubes', glassType, false);
         }
       }
     }

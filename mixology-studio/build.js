@@ -9,6 +9,7 @@ const SRC = path.join(ROOT, 'src');
 
 const css = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
 const jsFiles = [
+  'iba-catalog.js',
   'data.js',
   'audio.js',
   'fluid.js',
@@ -39,11 +40,11 @@ ${css}
     <header id="site-header" class="site-header">
       <div class="brand-lockup">
         <h1 class="brand-title">调酒空间</h1>
-        <span class="brand-sub">Nocturne Counter · IBA Classics</span>
+        <span class="brand-sub">Nocturne Counter · 102 IBA Classics</span>
       </div>
       <div class="header-actions">
         <nav class="nav-tabs" aria-label="主导航">
-          <button type="button" class="nav-tab is-active" data-nav="all">全部酒单 <span class="tab-count" id="count-all">7</span></button>
+          <button type="button" class="nav-tab is-active" data-nav="all">全部酒单 <span class="tab-count" id="count-all">103</span></button>
           <button type="button" class="nav-tab" data-nav="fav">已收藏 <span class="tab-count" id="count-fav">0</span></button>
           <button type="button" class="nav-tab" data-nav="journal">品酒记录 <span class="tab-count" id="count-journal">0</span></button>
         </nav>
@@ -56,10 +57,21 @@ ${css}
       <section class="menu-intro">
         <div class="menu-intro-text">
           <h2>深夜吧台酒单</h2>
-          <p>左右滑动挑选经典 IBA 配方入座，感受倾倒、融冰、搅拌与落饰的每一处真实细节。</p>
+          <p>完整收录 2024 IBA 官方 102 款经典配方与 1 款圣诞限定，滑动或搜索挑一杯入座亲手调制。</p>
         </div>
-        <span class="menu-meta-note">07 IBA Specifications · Handcrafted</span>
+        <span class="menu-meta-note">102 IBA Official · 01 Seasonal</span>
       </section>
+
+      <div id="menu-toolbar" class="menu-toolbar">
+        <div id="category-pills" class="category-pills" role="tablist" aria-label="IBA 分类筛选"></div>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <input id="menu-search-input" class="search-input" type="search" placeholder="搜索酒名、英文、基酒或风味…" autocomplete="off" />
+          <button id="menu-search-clear" class="search-clear is-hidden" type="button" aria-label="清空搜索">×</button>
+        </div>
+      </div>
 
       <section id="carousel-stage" class="carousel-stage" aria-label="鸡尾酒滑动轮播">
         <button type="button" id="carousel-prev" class="carousel-nav carousel-nav-prev" aria-label="上一款鸡尾酒">
